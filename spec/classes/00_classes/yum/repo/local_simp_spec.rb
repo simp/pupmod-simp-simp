@@ -63,6 +63,20 @@ describe 'simp::yum::repo::local_simp' do
           )
         }
 
+        if os_facts[:package_provider] == 'dnf'
+          it 'manages only the repos the SIMP ISO layout provides' do
+            crb = (Integer(facts[:os][:release][:major]) >= 9) ? 'CRB' : 'PowerTools'
+            base = "https://puppet.example.simp/yum/#{os_baseurl}"
+
+            is_expected.to contain_yumrepo('simp-openvox').with_baseurl("#{base}/openvox")
+            is_expected.to contain_yumrepo('simp-vendor-crb').with_baseurl("#{base}/#{crb}")
+            is_expected.to contain_yumrepo('simp-epel').with_baseurl("#{base}/epel")
+            ['simp-puppet', 'simp-vendor-extras', 'simp-vendor-powertools', 'simp-postgresql'].each do |repo|
+              is_expected.not_to contain_yumrepo(repo)
+            end
+          end
+        end
+
         context 'with relative_repo_path = x/y/z and relative_gpgkey_path x/y/z/GPGKEYS' do
           let(:params) do
             super().merge(
