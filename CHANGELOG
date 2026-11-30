@@ -1,3 +1,8 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 11.0.2
+- Name the OS release GPG key that AlmaLinux 9 and 10, Rocky 8 and later, and
+  CentOS Stream 9 and 10 actually ship, so the `local_baseos` and
+  `local_appstream` repositories point at a key that exists
+
 * Thu Nov 05 2026 Steven Pritchard <steve@sicura.us> - 11.0.1
 - Fixed an OpenVox 9 (OpenFact 6) deprecation warning from the
   `simp_rsync_environments` fact by using `Facter::Core::Execution.execute`
