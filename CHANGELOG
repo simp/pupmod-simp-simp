@@ -1,3 +1,13 @@
+* Mon Dec 21 2026 Hazel Caballero <hazel@sicura.us> - 15.0.0
+- BREAKING: `simp::yum::repo::local_simp` now manages the repositories the
+  SIMP 7 ISO and kickstarts lay out (`SIMP`, `openvox`, `CRB`, `epel`)
+  - `simp-puppet` is replaced by `simp-openvox` (directory `openvox`)
+  - `simp-vendor-powertools` is replaced by `simp-vendor-crb`
+    (directory `CRB` on EL9 and later, `PowerTools` on EL8)
+  - `simp-vendor-extras` and `simp-postgresql` are no longer managed
+  - Repo files already written on clients for the old names are not
+    removed; delete them if they are no longer wanted
+
 * Wed Dec 16 2026 Hazel Caballero <hazel@sicura.us> - 14.0.0
 - BREAKING CHANGE: `simp::puppetdb` now uses the `puppet/openvoxdb` module
   instead of `puppetlabs/puppetdb`, and installs `openvoxdb` and
