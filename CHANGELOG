@@ -1,3 +1,13 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 12.0.0
+- BREAKING: `simp::yum::repo::local_simp` now manages the repositories the
+  SIMP 7 ISO and kickstarts lay out (`SIMP`, `openvox`, `CRB`, `epel`)
+  - `simp-puppet` is replaced by `simp-openvox` (directory `openvox`)
+  - `simp-vendor-powertools` is replaced by `simp-vendor-crb`
+    (directory `CRB` on EL9 and later, `PowerTools` on EL8)
+  - `simp-vendor-extras` and `simp-postgresql` are no longer managed
+  - Repo files already written on clients for the old names are not
+    removed; delete them if they are no longer wanted
+
 * Thu Nov 05 2026 Steven Pritchard <steve@sicura.us> - 11.0.1
 - Fixed an OpenVox 9 (OpenFact 6) deprecation warning from the
   `simp_rsync_environments` fact by using `Facter::Core::Execution.execute`

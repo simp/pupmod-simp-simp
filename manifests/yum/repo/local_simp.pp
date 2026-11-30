@@ -118,33 +118,27 @@ class simp::yum::repo::local_simp (
       *       => $_common_attrs,
     }
 
-    yumrepo { 'simp-puppet':
-      baseurl => "${baseurl}/puppet",
-      descr   => "${_descr_base} Puppet packages",
+    yumrepo { 'simp-openvox':
+      baseurl => "${baseurl}/openvox",
+      descr   => "${_descr_base} OpenVox packages",
       *       => $_common_attrs,
     }
 
-    yumrepo { 'simp-vendor-extras':
-      baseurl => "${baseurl}/extras",
-      descr   => "${_descr_base} Vendor extras required for correct application",
-      *       => $_common_attrs,
+    # The CodeReady Builder directory is named `PowerTools` on EL8 and `CRB` on EL9 and later.
+    $_crb_dir = Integer($facts['os']['release']['major']) ? {
+      Integer[9] => 'CRB',
+      default    => 'PowerTools',
     }
 
-    yumrepo { 'simp-vendor-powertools':
-      baseurl => "${baseurl}/PowerTools",
-      descr   => "${_descr_base} Vendor power tools required for correct application",
+    yumrepo { 'simp-vendor-crb':
+      baseurl => "${baseurl}/${_crb_dir}",
+      descr   => "${_descr_base} Vendor CodeReady Builder packages required for correct application",
       *       => $_common_attrs,
     }
 
     yumrepo { 'simp-epel':
       baseurl => "${baseurl}/epel",
       descr   => "${_descr_base} required packages from EPEL",
-      *       => $_common_attrs,
-    }
-
-    yumrepo { 'simp-postgresql':
-      baseurl => "${baseurl}/postgresql",
-      descr   => "${_descr_base} postgresql packages",
       *       => $_common_attrs,
     }
   }
