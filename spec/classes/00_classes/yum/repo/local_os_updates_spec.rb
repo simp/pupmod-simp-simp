@@ -4,6 +4,23 @@ describe 'simp::yum::repo::local_os_updates' do
   on_supported_os.each do |os, os_facts|
     context "on #{os}" do
       let(:facts) { os_facts }
+      let(:os_name) { facts[:os][:name] }
+      let(:os_maj_rel) { Integer(facts[:os][:release][:major]) }
+      let(:release_key) do
+        case os_name
+        when 'RedHat' then 'RPM-GPG-KEY-redhat-release'
+        when 'OracleLinux' then 'RPM-GPG-KEY-oracle'
+        when 'Rocky' then "RPM-GPG-KEY-Rocky-#{os_maj_rel}"
+        when 'AlmaLinux' then (os_maj_rel == 8) ? 'RPM-GPG-KEY-AlmaLinux' : "RPM-GPG-KEY-AlmaLinux-#{os_maj_rel}"
+        when 'CentOS'
+          case os_maj_rel
+          when 10 then 'RPM-GPG-KEY-centosofficial-SHA256'
+          when 9 then 'RPM-GPG-KEY-centosofficial'
+          else "RPM-GPG-KEY-CentOS-#{os_maj_rel}"
+          end
+        else "RPM-GPG-KEY-#{os_name}"
+        end
+      end
 
       if os_facts[:kernel] == 'windows'
         it { expect { is_expected.to compile.with_all_deps }.to raise_error(%r{'windows .+' is not supported}) }
@@ -12,8 +29,6 @@ describe 'simp::yum::repo::local_os_updates' do
 
       context 'with a single server name' do
         let(:params) { { servers: ['puppet.example.simp'] } }
-        let(:os_name) { facts[:os][:name] }
-        let(:os_maj_rel) { Integer(facts[:os][:release][:major]) }
 
         it { is_expected.to compile.with_all_deps }
 
@@ -21,17 +36,7 @@ describe 'simp::yum::repo::local_os_updates' do
           os_yum_path = "#{os_name}/#{os_maj_rel}/#{facts[:os][:architecture]}"
           gpgkey_path = 'SIMP/GPGKEYS'
 
-          gpgkey = if os_name == 'RedHat'
-                     "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-redhat-release"
-                   elsif os_name  == 'OracleLinux'
-                     "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-oracle"
-                   elsif os_name  == 'Rocky'
-                     "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-rockyofficial"
-                   elsif os_name  == 'CentOS'
-                     "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-#{os_name}-#{os_maj_rel}"
-                   else
-                     "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-#{os_name}"
-                   end
+          gpgkey = "https://puppet.example.simp/yum/#{gpgkey_path}/#{release_key}"
 
           is_expected.to contain_yumrepo('local_baseos').with(
             baseurl: "https://puppet.example.simp/yum/#{os_yum_path}/BaseOS",
@@ -50,17 +55,7 @@ describe 'simp::yum::repo::local_os_updates' do
           it { is_expected.to compile.with_all_deps }
           it {
             gpgkey_path = 'my/gpgkeys'
-            gpgkey = if os_name == 'RedHat'
-                       "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-redhat-release"
-                     elsif os_name  == 'OracleLinux'
-                       "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-oracle"
-                     elsif os_name  == 'Rocky'
-                       "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-rockyofficial"
-                     elsif os_name  == 'CentOS'
-                       "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-#{os_name}-#{os_maj_rel}"
-                     else
-                       "https://puppet.example.simp/yum/#{gpgkey_path}/RPM-GPG-KEY-#{os_name}"
-                     end
+            gpgkey = "https://puppet.example.simp/yum/#{gpgkey_path}/#{release_key}"
 
             is_expected.to contain_yumrepo('local_baseos').with(
               baseurl: 'https://puppet.example.simp/yum/x/y/z/BaseOS',
@@ -105,17 +100,7 @@ describe 'simp::yum::repo::local_os_updates' do
           gpg_prefixes = ['puppet.example.simp', '192.0.2.5']
                          .map { |x| "https://#{x}/yum/#{gpgkey_path}" }
 
-          gpgkey = if os_name == 'RedHat'
-                     gpg_prefixes.map { |x| "#{x}/RPM-GPG-KEY-redhat-release" }.join("\n    ")
-                   elsif os_name  == 'OracleLinux'
-                     gpg_prefixes.map { |x| "#{x}/RPM-GPG-KEY-oracle" }.join("\n    ")
-                   elsif os_name  == 'Rocky'
-                     gpg_prefixes.map { |x| "#{x}/RPM-GPG-KEY-rockyofficial" }.join("\n    ")
-                   elsif os_name  == 'CentOS'
-                     gpg_prefixes.map { |x| "#{x}/RPM-GPG-KEY-#{os_name}-#{os_maj_rel}" }.join("\n    ")
-                   else
-                     gpg_prefixes.map { |x| "#{x}/RPM-GPG-KEY-#{os_name}" }.join("\n    ")
-                   end
+          gpgkey = gpg_prefixes.map { |x| "#{x}/#{release_key}" }.join("\n    ")
           gpgkey += "\n    #{arbitrary_url}/RPM-GPG-KEY-#{os_name}-#{os_maj_rel}"
           is_expected.to contain_yumrepo('local_baseos').with(
             baseurl: "https://puppet.example.simp/yum/#{os_yum_path}/BaseOS\n    " \
