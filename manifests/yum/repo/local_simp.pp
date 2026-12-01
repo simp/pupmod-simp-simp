@@ -76,6 +76,12 @@
 # @param gpgkey
 #   The URL for the GPG key with which packages from this repository are signed.
 #   Set this parameter directly to completely skip default URL/path logic.
+#
+# @param crb_dir
+#   The directory under `baseurl` that holds the CodeReady Builder packages
+#   (the `simp-vendor-crb` repository) on hosts that use dnf. SIMP 7 servers
+#   name it `CRB` on every release; set `PowerTools` for an EL8 server whose
+#   repositories were laid out by SIMP 6.
 class simp::yum::repo::local_simp (
   Array[Simp::HostOrURL] $servers,
   Boolean                $enable_repo           = true,
@@ -88,7 +94,8 @@ class simp::yum::repo::local_simp (
     simp::yum::repo::gpgkeys::simp(),
     $relative_gpgkey_path,
     $extra_gpgkey_urls
-  )
+  ),
+  String[1]              $crb_dir               = 'CRB',
 ) {
   simplib::module_metadata::assert($module_name, { 'blacklist' => ['Windows'] })
 
@@ -121,14 +128,8 @@ class simp::yum::repo::local_simp (
       *       => $_common_attrs,
     }
 
-    # The CodeReady Builder directory is named `PowerTools` on EL8 and `CRB` on EL9 and later.
-    $_crb_dir = Integer($facts['os']['release']['major']) ? {
-      Integer[9] => 'CRB',
-      default    => 'PowerTools',
-    }
-
     yumrepo { 'simp-vendor-crb':
-      baseurl => "${baseurl}/${_crb_dir}",
+      baseurl => "${baseurl}/${crb_dir}",
       descr   => "${_descr_base} Vendor CodeReady Builder packages required for correct application",
       *       => $_common_attrs,
     }

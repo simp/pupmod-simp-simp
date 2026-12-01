@@ -7,6 +7,7 @@
 #### Table of Contents
 
 1. [Overview](#overview)
+    * [Breaking changes in 15.0.0](#breaking-changes-in-1500)
     * [Breaking changes in 14.0.0](#breaking-changes-in-1400)
     * [Breaking changes in 11.0.0](#breaking-changes-in-1100)
     * [Breaking changes in 10.0.0](#breaking-changes-in-1000)
@@ -43,6 +44,20 @@ compliance_engine::enforcement:
 
 or set the modules' parameters directly. The `simp::sssd::client` LDAP domain
 is listed with `sssd::domains_entries` (`sssd::domains` is deprecated).
+
+## Breaking changes in 15.0.0
+
+In 15.0.0 `simp::yum::repo::local_simp` manages the repositories a SIMP 7
+server provides under `SIMP/<os>/<major>/<arch>/` on hosts that use dnf:
+
+* `simp-openvox` (directory `openvox`) replaces `simp-puppet` (`puppet`)
+* `simp-vendor-crb` (directory `CRB`) replaces `simp-vendor-powertools`
+  (`PowerTools`). For an EL8 server whose repositories were laid out by
+  SIMP 6, set `simp::yum::repo::local_simp::crb_dir: PowerTools`
+* `simp-vendor-extras` and `simp-postgresql` are no longer managed
+
+Repository files already written on clients for the old names are left in
+place. Delete them from `/etc/yum.repos.d/` if they are no longer wanted.
 
 ## Breaking changes in 14.0.0
 

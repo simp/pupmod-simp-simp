@@ -4121,6 +4121,7 @@ The following parameters are available in the `simp::yum::repo::local_simp` clas
 * [`relative_gpgkey_path`](#-simp--yum--repo--local_simp--relative_gpgkey_path)
 * [`baseurl`](#-simp--yum--repo--local_simp--baseurl)
 * [`gpgkey`](#-simp--yum--repo--local_simp--gpgkey)
+* [`crb_dir`](#-simp--yum--repo--local_simp--crb_dir)
 
 ##### <a name="-simp--yum--repo--local_simp--servers"></a>`servers`
 
@@ -4197,6 +4198,17 @@ simp::yum::repo::gpgkey_string(
     $extra_gpgkey_urls
   )
 ```
+
+##### <a name="-simp--yum--repo--local_simp--crb_dir"></a>`crb_dir`
+
+Data type: `String[1]`
+
+The directory under `baseurl` that holds the CodeReady Builder packages
+(the `simp-vendor-crb` repository) on hosts that use dnf. SIMP 7 servers
+name it `CRB` on every release; set `PowerTools` for an EL8 server whose
+repositories were laid out by SIMP 6.
+
+Default value: `'CRB'`
 
 ### <a name="simp--yum--schedule"></a>`simp::yum::schedule`
 
