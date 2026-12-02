@@ -22,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: "Install Ruby 3.2"
+      - name: 'Install Ruby'
         uses: ruby/setup-ruby@v1  # ruby/setup-ruby@ec106b438a1ff6ff109590de34ddc62c540232e0
         with:
-          ruby-version: 3.2.11
+          ruby-version: '4.0.9'
           bundler-cache: true
       - run: "bundle exec rake syntax"
 
@@ -34,10 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: "Install Ruby 3.2"
+      - name: 'Install Ruby'
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.2.11
+          ruby-version: '4.0.9'
           bundler-cache: true
       - run: "bundle exec rake lint"
       - run: "bundle exec rake metadata_lint"
@@ -45,13 +45,12 @@ jobs:
   ruby-style:
     name: 'Ruby Style'
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
-      - name: "Install Ruby 3.4"
+      - name: 'Install Ruby'
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4.9
+          ruby-version: '4.0.9'
           bundler-cache: true
       - run: |
           bundle show
@@ -62,23 +61,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: 'Install Ruby 3.4'
+      - name: 'Install Ruby'
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4.9
+          ruby-version: '4.0.9'
           bundler-cache: true
       - run: bundle exec rake check:dot_underscore
       - run: bundle exec rake check:test_file
+
+  reference:
+    name: 'REFERENCE.md freshness'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 'Install Ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0.9'
+          bundler-cache: true
+      - name: 'Check REFERENCE.md freshness'
+        run: bundle exec rake validate:strings
 
   releng-checks:
     name: 'RELENG checks'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: 'Install Ruby 3.4'
+      - name: 'Install Ruby'
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4.9
+          ruby-version: '4.0.9'
           bundler-cache: true
       - name: 'Tags and changelogs'
         run: |
@@ -95,19 +107,17 @@ jobs:
     strategy:
       matrix:
         puppet:
+          # openvox 8 accepts openfact 6, but no OpenVox 8 AIO package ships
+          # it, so pin the openfact the agent actually ships
           - label: 'OpenVox 8.x (Ruby 3.2)'
             puppet_version: '~> 8.0'
-            ruby_version: '3.2'
+            openfact_version: '~> 5.0'
+            ruby_version: '3.2.11'  # renovate: datasource=ruby-version depName=ruby
             experimental: false
-          - label: 'OpenVox 8.x (Ruby 3.4)'
-            puppet_version: '~> 8.0'
-            ruby_version: '3.4'
-            experimental: false
-          # OpenVox 9 is unreleased; preview the future Ruby 4.0 / OpenVox 9
-          # combo by running the OpenVox 8 gem on Ruby 4.0.
-          - label: 'OpenVox 9.x preview (Ruby 4.0, OpenVox 8 gem)'
-            puppet_version: '~> 8.0'
-            ruby_version: '4.0'
+          - label: 'OpenVox 9.x (Ruby 4.0)'
+            puppet_version: '~> 9.0'
+            openfact_version: '~> 6.0'
+            ruby_version: '4.0.9'  # renovate: datasource=ruby-version depName=ruby
             experimental: false
         test_suite:
           - label: classes 01
@@ -127,6 +137,7 @@ jobs:
       fail-fast: false
     env:
       PUPPET_VERSION: ${{matrix.puppet.puppet_version}}
+      OPENFACT_VERSION: ${{matrix.puppet.openfact_version}}
     steps:
       - uses: actions/checkout@v7
       - name: 'Install Ruby ${{matrix.puppet.ruby_version}}'
@@ -138,6 +149,32 @@ jobs:
       - run: 'bundle exec rake spec_prep'
       - run: ${{matrix.test_suite.run}}
         continue-on-error: ${{matrix.puppet.experimental}}
+
+  # The one check for branch protection to require: GitHub only blocks a
+  # merge on checks listed by name, and this job fails unless every job it
+  # needs succeeded, so the required list never has to track job or matrix
+  # names. Add new jobs to `needs:`; puppetsync drops a job a repo doesn't
+  # have (e.g. acceptance) from the list.
+  all-checks:
+    name: 'All checks'
+    if: always()
+    needs:
+      - puppet-syntax
+      - puppet-style
+      - ruby-style
+      - file-checks
+      - reference
+      - releng-checks
+      - spec-tests
+      - acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Fail unless every needed job succeeded'
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null
 
   acceptance:
     runs-on:
@@ -158,16 +195,12 @@ jobs:
       - name: setup ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4.9
+          ruby-version: 3.4.12
       - name: bundle install
         run: |
           bundle install
       - name: Setup libvirt for Vagrant
-        run: |
-          sudo add-apt-repository ppa:evgeni/vagrant
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends vagrant vagrant-libvirt libvirt-daemon-system libvirt-daemon qemu-system-x86 qemu-utils dnsmasq
-          sudo chmod 666 /var/run/libvirt/libvirt-sock
+        uses: simp/gha-workflows/.github/actions/setup-vagrant-libvirt@v1.1.0
       - name: beaker
         env:
           BEAKER_HYPERVISOR: 'vagrant_libvirt'

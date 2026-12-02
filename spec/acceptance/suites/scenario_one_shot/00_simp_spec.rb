@@ -52,7 +52,6 @@ describe 'simp "one_shot" scenario' do
       simp::one_shot::finalize_debug: true
 
       # Disable network stuff
-      simp_options::rsync: false
       simp_options::ldap: false
 
       # Enable everything else
@@ -93,7 +92,7 @@ describe 'simp "one_shot" scenario' do
   end
 
   hosts.each do |host|
-    let(:host_fqdn) { fact_on(host, 'fqdn') }
+    let(:host_fqdn) { fact_on(host, 'networking.fqdn') }
     let(:ssh_authorized_key) do
       on(host, 'cat ~/.ssh/authorized_keys').stdout.strip.lines.first.split(%r{\s+})[1]
     end

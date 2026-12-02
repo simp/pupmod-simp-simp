@@ -1,16 +1,4 @@
-* Wed Jul 29 2026 Hazel Caballero <hazel@sicura.us> - 9.0.0
-- (#374) Remove all references to the archived pupmod-simp-ntpd module: drop
-  the `simp/ntpd` metadata dependency and fixture, consolidate the kickstart
-  client's time-server lookup onto `simp_options::ntp::servers`, and remove
-  the dead EL7 ntpdate path from `bootstrap_simp_client` (chrony is now used
-  unconditionally)
-- BREAKING CHANGE: `simp::server::kickstart::simp_client_bootstrap` now looks
-  up its `ntp_servers` default from `simp_options::ntp::servers` instead of
-  the deprecated `simp_options::ntpd::servers`. Sites that set
-  `simp_options::ntpd::servers` in hieradata MUST rename the key to
-  `simp_options::ntp::servers`, or client kickstarts will silently skip the
-  initial time sync (clock skew there can break PKI certificate validation
-  during bootstrap)
+* Wed Dec 02 2026 Hazel Caballero <hazel@sicura.us> - 12.0.0
 - BREAKING CHANGE: Removed support for the `simp_options::clamav` catalyst
   (deprecated since 2019) along with the `simp::server::clamav` parameter,
   the clamav rsync share, and the `simp/clamav` dependency. To manage ClamAV,
@@ -31,7 +19,112 @@
   - `simp::base_services` (include `simp::base_apps` instead; also removed
     from the scenario class lists)
   - `simp::base_apps::manage_elinks_config` (unused)
-  - `simp::sysctl::kernel__exec_shield` (unused; sysctl no longer exists)
+  - `simp::sysctl::kernel__exec_shield` (never had an effect)
+
+* Thu Nov 05 2026 Steven Pritchard <steve@sicura.us> - 11.0.1
+- Fixed an OpenVox 9 (OpenFact 6) deprecation warning from the
+  `simp_rsync_environments` fact by using `Facter::Core::Execution.execute`
+  instead of `Facter::Core::Execution.exec`
+
+* Wed Nov 04 2026 Mike Riddle <mike@sicura.us> - 11.0.0
+- BREAKING CHANGE: Reduce the blast radius of `simp::sysctl`. A bare
+  `include simp::sysctl` now manages nothing. Previously it:
+  - set about 60 kernel parameters in `/etc/sysctl.conf` and the running
+    kernel to hard-coded values, including performance tuning
+    (`net.core.somaxconn`, `net.ipv4.tcp_{r,w}mem`, `nf_conntrack_max`, ...),
+    `kernel.panic`, `kernel.sysrq` and `kernel.core_pattern`
+  - disabled IPv6 (`net.ipv6.conf.all.disable_ipv6 = 1`) when `ipv6` was unset
+  - added the `prevent_core` PAM limits rule when `simp_options::pam` was
+    `true`
+  The `simp`, `simp_lite` and `one_shot` scenarios and the `simp::server`
+  class list still include the class. On those nodes the class stops
+  enforcing its settings (values already in `/etc/sysctl.conf` remain), and
+  the `prevent_core` line is **removed** from `/etc/security/limits.conf`,
+  which `pam::limits` rebuilds from the rules in the catalog. Enforce the
+  `simp:defaults` compliance profile, or set `simp::sysctl::core_dumps: false`,
+  to keep it
+- Every sysctl parameter is now `undef` by default (leave the key alone) and
+  also accepts `'absent'`, which removes the key from `/etc/sysctl.conf`
+  without changing the running kernel value
+- `ipv6` also accepts `'absent'`; `undef` no longer disables IPv6
+- `core_dumps` is now `Optional[Boolean]` defaulting to `undef`, which declares
+  neither `core_dump_dir` nor the `prevent_core` PAM limits rule; `false` adds
+  the rule when `pam` is `true`
+- Deprecate `simp::sysctl::unmanaged_sysctls`; leave the parameter unset
+  instead. It still works but logs a deprecation warning
+- Deprecate `simp::sysctl::kernel__exec_shield`, which never had an effect.
+  Setting it logs a deprecation warning
+- The `simp:defaults` compliance profile now restores the pre-11.0.0
+  `simp::sysctl` values, including `ipv6: false` and `core_dumps: false`
+
+* Thu Oct 08 2026 Steven Pritchard <steve@sicura.us> - 10.1.0
+- Add support for OpenVox 9
+- Update metadata.json dependency ranges from the Forge
+
+* Thu Sep 10 2026 Steven Pritchard <steve@sicura.us> - 10.0.0
+- BREAKING CHANGE: Reduce the blast radius of `simp::kmod_blacklist`. A bare
+  `include simp::kmod_blacklist` now manages nothing. Previously it:
+  - wrote the SCAP Security Guide blacklist (17 modules) to
+    `/etc/modprobe.d/zz_simp_disable.conf` and `/etc/modprobe.d/blacklist.conf`
+    on every include. The SCAP list has moved to the `simp:defaults`
+    compliance profile (below)
+  - declared `simp::kmod_blacklist::lock_modules` with `enable => false` on
+    every include where `kernel.modules_disabled` is available, which
+    *unlocked* module loading (and requested a reboot) on a locked system
+    (`lock_modules` is now `Optional[Boolean]` defaulting to `undef`, meaning
+    "do not manage module locking")
+- Add `simp::kmod_blacklist::modules`, a Hash of module name =>
+  `kmod::blacklist` parameters, as the way to blacklist modules. It is empty by
+  default and deep-merged across Hiera, so sites can add entries or set
+  `ensure: absent` on individual entries supplied by a compliance profile
+- Disabled modules are now written to the SIMP drop-in file with `kmod::install`
+  entries instead of a whole-file template, so entries are managed individually
+- Deprecate `simp::kmod_blacklist::blacklist`, `custom_blacklist`, and
+  `enable_defaults`. They still work (the Array entries are folded into
+  `modules`; `enable_defaults: false` still ignores `blacklist`) but log a
+  stdlib `deprecation()` warning without failing the catalog. Note that with
+  the `simp:defaults` profile enforced the deprecated parameters only *add*
+  to the profile's `modules` list: `enable_defaults: false` no longer removes
+  the SCAP list and an explicit `blacklist` no longer replaces it. Use
+  `modules` entries with `ensure: absent` instead
+- The `puppetlabs/stdlib` lower bound is raised to 9.2.0 for the
+  three-argument `deprecation()` function
+- The `simp`/`simp_lite`/`one_shot` scenarios and the `simp::server` class
+  list still include the class, so sites using them must also opt in (via
+  parameters or the profile below) to keep enforcing the default blacklist
+- Ship a `simp:defaults` Sicura Compliance Engine profile
+  (`SIMP/compliance_profiles/`) that restores the pre-10.0.0
+  `simp::kmod_blacklist` behavior (the SCAP Security Guide `modules`,
+  `lock_modules: false`) with one Hiera key:
+  `compliance_engine::enforcement: [simp:defaults]`. Explicit site Hiera values
+  still win over the profile. `simp/compliance_engine` is NOT a module
+  dependency; the `compliance_engine` fixture is only used by the spec tests
+
+* Mon Aug 24 2026 Steven Pritchard <steve@sicura.us> - 9.0.1
+- [puppetsync] Update metadata.json dependency ranges from the Forge
+
+* Wed Jul 29 2026 Steven Pritchard <steve@sicura.us> - 9.0.0
+- Replace legacy facts with structured facts (fixes #329)
+  - `simp::puppetdb` computes percentage-based Java heap sizes from
+    `$facts['memory']['system']['total_bytes']` in native Puppet instead
+    of an inline ERB template using the legacy `memorysize_mb` fact
+  - Acceptance tests query `networking.*` structured facts instead of
+    the flat `fqdn`, `domain`, `ipaddress_eth1`, and `macaddress_eth1`
+    facts
+
+* Wed Jul 29 2026 Hazel Caballero <hazel@sicura.us> - 9.0.0
+- (#374) Remove all references to the archived pupmod-simp-ntpd module: drop
+  the `simp/ntpd` metadata dependency and fixture, consolidate the kickstart
+  client's time-server lookup onto `simp_options::ntp::servers`, and remove
+  the dead EL7 ntpdate path from `bootstrap_simp_client` (chrony is now used
+  unconditionally)
+- BREAKING CHANGE: `simp::server::kickstart::simp_client_bootstrap` now looks
+  up its `ntp_servers` default from `simp_options::ntp::servers` instead of
+  the deprecated `simp_options::ntpd::servers`. Sites that set
+  `simp_options::ntpd::servers` in hieradata MUST rename the key to
+  `simp_options::ntp::servers`, or client kickstarts will silently skip the
+  initial time sync (clock skew there can break PKI certificate validation
+  during bootstrap)
 
 * Tue Jul 28 2026 Steven Pritchard <steve@sicura.us> - 8.1.0
 - (#353) Fix `simp::sysctl::ipv6` (and the other `simp::sysctl` IPv6 settings)
