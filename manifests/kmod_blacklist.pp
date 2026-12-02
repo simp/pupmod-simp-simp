@@ -17,8 +17,8 @@
 #
 # @param modules
 #   Kernel modules to blacklist and disable, as a Hash of module name =>
-#   options (see `Simp::KmodBlacklistOptions`); any key other than `ensure`
-#   and `file` fails compilation
+#   `simp::kmod_blacklist::entry` parameters, which match those of
+#   puppet/kmod's `kmod::blacklist`
 #
 #   * An empty Hash of parameters (`bluetooth: {}`) blacklists the module with
 #     the defaults (`ensure: present`, `file: /etc/modprobe.d/blacklist.conf`)
@@ -28,9 +28,7 @@
 #     at one of the SIMP disable files (`/etc/modprobe.d/zz_simp_disable.conf`,
 #     `/etc/modprobe.d/00_simp_disable.conf`), which this class manages;
 #     compilation fails if it does
-#   * An `install <module> /bin/false` line in the module's blacklist file is
-#     removed: puppet/kmod's `kmod::blacklist` can write one, and it would
-#     take precedence over this class's `install` entry and local overrides
+#   * Metaparameters (e.g. `tag`) are passed through to the blacklist entry
 #   * Deep-merged across the Hiera hierarchy (see `lookup_options` in
 #     `data/common.yaml`), so a site can add to or override entries supplied
 #     by a compliance profile without restating the whole list
@@ -84,7 +82,7 @@
 #   * Only used when `lock_modules` is set
 #
 class simp::kmod_blacklist (
-  Hash[String[1], Simp::KmodBlacklistOptions] $modules             = {},
+  Hash[String[1], Hash[String[1], Any]] $modules                   = {},
   Optional[Array[String[1]]]            $blacklist                 = undef,
   Optional[Array[String[1]]]            $custom_blacklist          = undef,
   Optional[Boolean]                     $enable_defaults           = undef,
@@ -159,32 +157,12 @@ class simp::kmod_blacklist (
     file { $_obsolete_disable_file: ensure => absent }
 
     $_modules.each |String $mod, Hash $options| {
-      $_ensure = $options['ensure'].lest || { 'present' }
-      $_blacklist_file = $options['file'].lest || { '/etc/modprobe.d/blacklist.conf' }
-
-      # Write only the `blacklist` line. Since voxpupuli/puppet-kmod#149,
-      # `kmod::blacklist` also writes `install <mod> /bin/false` to its file.
-      # modprobe uses the first `install` line it reads, and `blacklist.conf`
-      # sorts before `zz_simp_disable.conf` and most site override files, so
-      # that line would replace `$_command` and block local overrides.
-      kmod::setting { "simp::kmod_blacklist ${mod}":
-        ensure   => $_ensure,
-        module   => $mod,
-        file     => $_blacklist_file,
-        category => 'blacklist',
-      }
-
-      # Remove that `install` line from nodes that already applied a
-      # `kmod::blacklist` that wrote it
-      augeas { "simp::kmod_blacklist ${mod} remove kmod::blacklist install":
-        incl    => $_blacklist_file,
-        lens    => 'Modprobe.lns',
-        changes => "rm install[. = '${mod}'][command = '/bin/false']",
-        require => Kmod::Setting["simp::kmod_blacklist ${mod}"],
-      }
+      # Not kmod::blacklist: since voxpupuli/puppet-kmod#149 it also writes an
+      # `install <mod> /bin/false` line that overrides `$_command`
+      simp::kmod_blacklist::entry { $mod: * => $options }
 
       kmod::install { $mod:
-        ensure  => $_ensure,
+        ensure  => $options['ensure'].lest || { 'present' },
         command => $_command,
         file    => $_disable_file,
       }

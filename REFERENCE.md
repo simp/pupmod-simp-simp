@@ -47,6 +47,12 @@ network-isolated environments.
 environments.
 * [`simp::yum::schedule`](#simp--yum--schedule): Set up a YUM update schedule.
 
+### Defined types
+
+#### Private Defined types
+
+* `simp::kmod_blacklist::entry`: Manage the `blacklist` line for one module of `simp::kmod_blacklist`
+
 ### Functions
 
 * [`simp::knockout`](#simp--knockout): Deprecated knockout function, see simplib::knockout
@@ -60,7 +66,6 @@ environments.
 ### Data types
 
 * [`Simp::HostOrURL`](#Simp--HostOrURL): Shortcut for either hosts or URLs
-* [`Simp::KmodBlacklistOptions`](#Simp--KmodBlacklistOptions): Options for one entry of `simp::kmod_blacklist::modules`
 * [`Simp::PackageEnsure`](#Simp--PackageEnsure): Valid package resource 'ensure' settings
 * [`Simp::Puppetdb::Ciphersuites`](#Simp--Puppetdb--Ciphersuites): Valid SSL Cipher Suites for puppetdb
 * [`Simp::Runlevel`](#Simp--Runlevel): Valid system runlevel settings
@@ -737,11 +742,11 @@ The following parameters are available in the `simp::kmod_blacklist` class:
 
 ##### <a name="-simp--kmod_blacklist--modules"></a>`modules`
 
-Data type: `Hash[String[1], Simp::KmodBlacklistOptions]`
+Data type: `Hash[String[1], Hash[String[1], Any]]`
 
 Kernel modules to blacklist and disable, as a Hash of module name =>
-options (see `Simp::KmodBlacklistOptions`); any key other than `ensure`
-and `file` fails compilation
+`simp::kmod_blacklist::entry` parameters, which match those of
+puppet/kmod's `kmod::blacklist`
 
 * An empty Hash of parameters (`bluetooth: {}`) blacklists the module with
   the defaults (`ensure: present`, `file: /etc/modprobe.d/blacklist.conf`)
@@ -751,9 +756,7 @@ and `file` fails compilation
   at one of the SIMP disable files (`/etc/modprobe.d/zz_simp_disable.conf`,
   `/etc/modprobe.d/00_simp_disable.conf`), which this class manages;
   compilation fails if it does
-* An `install <module> /bin/false` line in the module's blacklist file is
-  removed: puppet/kmod's `kmod::blacklist` can write one, and it would
-  take precedence over this class's `install` entry and local overrides
+* Metaparameters (e.g. `tag`) are passed through to the blacklist entry
 * Deep-merged across the Hiera hierarchy (see `lookup_options` in
   `data/common.yaml`), so a site can add to or override entries supplied
   by a compliance profile without restating the whole list
@@ -4443,21 +4446,6 @@ Optional desired SIMP release version.
 Shortcut for either hosts or URLs
 
 Alias of `Variant[Simplib::Host, Simplib::Host::Port, Simplib::Hostname, Simplib::Hostname::Port, Simplib::IP::V4, Simplib::IP::V4::Port, Simplib::IP::V6, Simplib::IP::V6::Port, Stdlib::HTTPSUrl, Stdlib::HTTPUrl]`
-
-### <a name="Simp--KmodBlacklistOptions"></a>`Simp::KmodBlacklistOptions`
-
-An empty Hash means `{ ensure => present }` with the blacklist entry in
-`/etc/modprobe.d/blacklist.conf`. New options are added here as Optional
-keys, so existing data keeps validating.
-
-Alias of
-
-```puppet
-Struct[{
-  Optional['ensure'] => Enum['present', 'absent'],
-  Optional['file']   => Stdlib::Unixpath,
-}]
-```
 
 ### <a name="Simp--PackageEnsure"></a>`Simp::PackageEnsure`
 
