@@ -67,12 +67,22 @@ describe 'simp::kmod_blacklist class' do
         set_hieradata_on(host, hieradata)
       end
 
+      # Since voxpupuli/puppet-kmod#149, kmod::blacklist also writes this
+      # line, which overrides the SIMP disable file
+      it 'starts with a kmod::blacklist install line in blacklist.conf' do
+        on(host, 'echo "install bluetooth /bin/false" >> /etc/modprobe.d/blacklist.conf')
+      end
+
       it 'applies with no errors' do
         apply_and_settle(host, manifest)
       end
 
       it 'is idempotent' do
         apply_manifest_on(host, manifest, catch_changes: true)
+      end
+
+      it 'has removed the kmod::blacklist install line' do
+        on(host, 'grep -qx "install bluetooth /bin/false" /etc/modprobe.d/blacklist.conf', acceptable_exit_codes: [1])
       end
 
       it 'has blacklisted bluetooth' do

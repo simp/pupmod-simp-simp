@@ -15,8 +15,8 @@ checks:
   # Pre-10.0.0: this SCAP Security Guide blacklist was the hardcoded default
   # for `simp::kmod_blacklist::blacklist` and was enforced on every include.
   # The class default is now empty; the list lives here, as the `modules`
-  # Hash. Sites can layer `ensure: absent` (or any other kmod::blacklist
-  # parameter) over individual entries in their own Hiera via deep merge.
+  # Hash. Sites can layer `ensure: absent` (or a `file`) over individual
+  # entries in their own Hiera via deep merge.
   simp:defaults.simp.kmod_blacklist.modules:
     type: puppet-class-parameter
     settings:

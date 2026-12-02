@@ -1,3 +1,12 @@
+* Wed Dec 02 2026 Hazel Caballero <hazel@sicura.us> - 11.0.2
+- Fixed `simp::kmod_blacklist` with puppet/kmod versions whose
+  `kmod::blacklist` also writes `install <mod> /bin/false`. That line takes
+  precedence over the class's `install` line and blocks local overrides. The
+  class now writes only the `blacklist` line and removes an
+  `install <mod> /bin/false` line from the blacklist file
+- Added `Simp::KmodBlacklistOptions`; `simp::kmod_blacklist::modules` options
+  other than `ensure` and `file` now fail compilation
+
 * Thu Nov 05 2026 Steven Pritchard <steve@sicura.us> - 11.0.1
 - Fixed an OpenVox 9 (OpenFact 6) deprecation warning from the
   `simp_rsync_environments` fact by using `Facter::Core::Execution.execute`
