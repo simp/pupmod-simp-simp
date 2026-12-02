@@ -72,14 +72,6 @@ describe 'simp::sysctl' do
             it { is_expected.to create_sysctl('kernel.yama.ptrace_scope').with(value: 1) }
           end
 
-          context 'with kernel__exec_shield set' do
-            let(:params) { { kernel__exec_shield: 1 } }
-
-            # Deprecated and has no effect
-            it { is_expected.to compile.with_all_deps }
-            it { expect(sysctls).to be_empty }
-          end
-
           context 'with ipv6 enabled' do
             let(:params) do
               {

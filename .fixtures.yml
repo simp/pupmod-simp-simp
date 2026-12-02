@@ -26,7 +26,6 @@ fixtures:
     autofs: https://github.com/simp/pupmod-simp-autofs.git
     chkrootkit: https://github.com/simp/pupmod-simp-chkrootkit.git
     chrony: https://github.com/simp/pupmod-voxpupuli-chrony.git
-    clamav: https://github.com/simp/pupmod-simp-clamav.git
     # Only needed so spec tests can resolve `compliance_engine::enforcement`
     # for the `simp:defaults` profile. NOT a module dependency (see metadata.json).
     compliance_engine: https://github.com/simp/rubygem-simp-compliance_engine.git

@@ -50,7 +50,6 @@ opt-in:
 * `unmanaged_sysctls` is deprecated: leave the parameter unset instead (`~` in
   Hiera leaves a key unmanaged even when a compliance profile sets it). It
   still works but logs a deprecation warning
-* `kernel__exec_shield` is deprecated; it never had an effect
 
 Settings are still written to `/etc/sysctl.conf`, which `systemd-sysctl`
 applies as `/etc/sysctl.d/99-sysctl.conf`. A value set here therefore overrides

@@ -61,11 +61,6 @@
 # @param kernel__core_uses_pid
 # @param kernel__dmesg_restrict
 #
-# @param kernel__exec_shield
-#   **Deprecated** and has no effect: `kernel.exec_shield` does not exist on
-#   any supported kernel. Setting it logs a deprecation warning. It will be
-#   removed in the next major release.
-#
 # @param kernel__panic
 # @param kernel__randomize_va_space
 # @param kernel__sysrq
@@ -176,7 +171,6 @@ class simp::sysctl (
   Optional[Variant[Integer[0], Enum['absent']]]         $kernel__core_pipe_limit                        = undef,
   Optional[Variant[Integer[0,1], Enum['absent']]]       $kernel__core_uses_pid                          = undef,
   Optional[Variant[Integer[0,1], Enum['absent']]]       $kernel__dmesg_restrict                         = undef, # CCE-27366-4
-  Optional[Integer[0,1]]                                $kernel__exec_shield                            = undef, # CCE-27007-4
   Optional[Variant[Integer[0], Enum['absent']]]         $kernel__panic                                  = undef,
   Optional[Variant[Integer[0,2], Enum['absent']]]       $kernel__randomize_va_space                     = undef, # CCE-26999-3
   Optional[Variant[Integer[0], Enum['absent']]]         $kernel__sysrq                                  = undef,
@@ -221,14 +215,6 @@ class simp::sysctl (
   Array[String]                                         $unmanaged_sysctls                              = []
 ) {
   simplib::module_metadata::assert($module_name, { 'blacklist' => ['Windows'] })
-
-  if $kernel__exec_shield =~ NotUndef {
-    deprecation(
-      'simp::sysctl::kernel__exec_shield',
-      'simp::sysctl::kernel__exec_shield is deprecated and has no effect. Remove this parameter.',
-      false,
-    )
-  }
 
   unless empty($unmanaged_sysctls) {
     deprecation(
