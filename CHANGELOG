@@ -1,4 +1,4 @@
-* Mon Nov 23 2026 Steven Pritchard <steve@sicura.us> - 11.1.0
+* Fri Dec 04 2026 Steven Pritchard <steve@sicura.us> - 11.1.0
 - Allow `simp/pupmod` 13.x, `simp/sssd` 11.x, `simp/ssh` 10.x and 11.x,
   `simp/stunnel` 10.x, `simp/iptables` 10.x and `simp/tftpboot` 9.x. simp
   doesn't use the `tcpwrappers` parameters that ssh 11 and stunnel 10 remove,
@@ -15,6 +15,14 @@
   reloads puppetserver when its `helper_scripts` parameter is enabled
 - Document that `LDAP` is added to `sssd::domains_entries`, replacing the
   deprecated `sssd::domains`, to enable the `simp::sssd::client` LDAP domain
+
+* Wed Dec 02 2026 Hazel Caballero <hazel@sicura.us> - 11.0.2
+- Fixed `simp::kmod_blacklist` with puppet/kmod versions whose
+  `kmod::blacklist` also writes `install <mod> /bin/false`, which overrides
+  the class's `install` line and blocks local overrides. The `blacklist` line
+  is now managed by the private `simp::kmod_blacklist::entry`, which takes the
+  same parameters, so `Kmod::Blacklist` resources for these modules are no
+  longer in the catalog
 
 * Thu Nov 05 2026 Steven Pritchard <steve@sicura.us> - 11.0.1
 - Fixed an OpenVox 9 (OpenFact 6) deprecation warning from the

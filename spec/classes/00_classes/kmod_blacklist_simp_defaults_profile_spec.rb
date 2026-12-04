@@ -68,7 +68,7 @@ describe 'simp::kmod_blacklist' do
             is_expected.to create_file('/etc/modprobe.d/00_simp_disable.conf').with_ensure('absent')
 
             stock_blacklist.each do |mod|
-              is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+              is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
               is_expected.to create_kmod__install(mod).with(
                 ensure: 'present',
                 command: '/bin/true',
@@ -121,7 +121,7 @@ describe 'simp::kmod_blacklist' do
             is_expected.not_to create_sysctl('kernel.modules_disabled')
 
             stock_blacklist.each do |mod|
-              is_expected.not_to create_kmod__blacklist(mod)
+              is_expected.not_to create_kmod__setting("simp::kmod_blacklist #{mod}")
               is_expected.not_to create_kmod__install(mod)
             end
           end
@@ -140,14 +140,14 @@ describe 'simp::kmod_blacklist' do
 
           it 'deep-merges the site entries over the profile list' do
             # Site-supplied: usb-storage removed, nfs added
-            is_expected.to create_kmod__blacklist('usb-storage').with_ensure('absent')
+            is_expected.to create_kmod__setting('simp::kmod_blacklist usb-storage').with_ensure('absent')
             is_expected.to create_kmod__install('usb-storage').with_ensure('absent')
-            is_expected.to create_kmod__blacklist('nfs').with_ensure('present')
+            is_expected.to create_kmod__setting('simp::kmod_blacklist nfs').with_ensure('present')
             is_expected.to create_kmod__install('nfs').with_ensure('present')
 
             # Everything else still comes from the profile
             (stock_blacklist - ['usb-storage']).each do |mod|
-              is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+              is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
               is_expected.to create_kmod__install(mod).with_ensure('present')
             end
           end
