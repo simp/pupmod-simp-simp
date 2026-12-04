@@ -5,7 +5,7 @@
 # only touches `/etc/modprobe.d` once at least one module is listed in
 # `modules`.
 #
-# Each module in `modules` gets a `kmod::blacklist` entry (in
+# Each module in `modules` gets a `blacklist` entry (in
 # `/etc/modprobe.d/blacklist.conf` by default) and a `kmod::install` entry
 # pointing the module at `/bin/true` (or `/bin/false`, see `produce_error`) in
 # a SIMP-owned drop-in file so that it cannot be auto-loaded.
@@ -17,17 +17,18 @@
 #
 # @param modules
 #   Kernel modules to blacklist and disable, as a Hash of module name =>
-#   `kmod::blacklist` parameters
+#   `simp::kmod_blacklist::entry` parameters, which match those of
+#   puppet/kmod's `kmod::blacklist`
 #
 #   * An empty Hash of parameters (`bluetooth: {}`) blacklists the module with
-#     the `kmod::blacklist` defaults
+#     the defaults (`ensure: present`, `file: /etc/modprobe.d/blacklist.conf`)
 #   * `ensure: absent` removes the module's blacklist and install entries; use
 #     it to drop a module from a list supplied by a compliance profile
-#   * Any other `kmod::blacklist` parameter (e.g. `file`) is passed through.
-#     `file` may not point at one of the SIMP disable files
-#     (`/etc/modprobe.d/zz_simp_disable.conf`,
+#   * `file` sets the file that holds the `blacklist` entry. It may not point
+#     at one of the SIMP disable files (`/etc/modprobe.d/zz_simp_disable.conf`,
 #     `/etc/modprobe.d/00_simp_disable.conf`), which this class manages;
 #     compilation fails if it does
+#   * Metaparameters (e.g. `tag`) are passed through to the blacklist entry
 #   * Deep-merged across the Hiera hierarchy (see `lookup_options` in
 #     `data/common.yaml`), so a site can add to or override entries supplied
 #     by a compliance profile without restating the whole list
@@ -156,7 +157,9 @@ class simp::kmod_blacklist (
     file { $_obsolete_disable_file: ensure => absent }
 
     $_modules.each |String $mod, Hash $options| {
-      kmod::blacklist { $mod: * => $options }
+      # Not kmod::blacklist: since voxpupuli/puppet-kmod#149 it also writes an
+      # `install <mod> /bin/false` line that overrides `$_command`
+      simp::kmod_blacklist::entry { $mod: * => $options }
 
       kmod::install { $mod:
         ensure  => $options['ensure'].lest || { 'present' },

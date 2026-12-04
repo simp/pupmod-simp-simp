@@ -31,7 +31,7 @@ describe 'simp::kmod_blacklist' do
               is_expected.not_to contain_class('kmod')
 
               stock_blacklist.each do |mod|
-                is_expected.not_to create_kmod__blacklist(mod)
+                is_expected.not_to create_kmod__setting("simp::kmod_blacklist #{mod}")
                 is_expected.not_to create_kmod__install(mod)
               end
             end
@@ -80,12 +80,24 @@ describe 'simp::kmod_blacklist' do
               is_expected.to create_file('/etc/modprobe.d/00_simp_disable.conf').with_ensure('absent')
 
               stock_blacklist.each do |mod|
-                is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+                is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
                 is_expected.to create_kmod__install(mod).with(
                   ensure: 'present',
                   command: '/bin/true',
                   file: '/etc/modprobe.d/zz_simp_disable.conf',
                 )
+              end
+            end
+
+            it 'writes only the blacklist line, not an install line' do
+              stock_blacklist.each do |mod|
+                is_expected.to create_simp__kmod_blacklist__entry(mod).with_ensure('present')
+                is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with(
+                  module: mod,
+                  category: 'blacklist',
+                  file: '/etc/modprobe.d/blacklist.conf',
+                )
+                is_expected.not_to create_kmod__blacklist(mod)
               end
             end
 
@@ -110,7 +122,7 @@ describe 'simp::kmod_blacklist' do
                 is_expected.to create_file('/etc/modprobe.d/zz_simp_disable.conf').with_ensure('absent')
 
                 stock_blacklist.each do |mod|
-                  is_expected.to create_kmod__blacklist(mod)
+                  is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}")
                   is_expected.to create_kmod__install(mod).with_file('/etc/modprobe.d/00_simp_disable.conf')
                 end
               end
@@ -141,19 +153,19 @@ describe 'simp::kmod_blacklist' do
               it { is_expected.to compile.with_all_deps }
 
               it 'removes the blacklist and install entries for that module' do
-                is_expected.to create_kmod__blacklist('usb-storage').with_ensure('absent')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist usb-storage').with_ensure('absent')
                 is_expected.to create_kmod__install('usb-storage').with_ensure('absent')
               end
 
               it 'still manages the other modules' do
                 (stock_blacklist - ['usb-storage']).each do |mod|
-                  is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+                  is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
                   is_expected.to create_kmod__install(mod).with_ensure('present')
                 end
               end
             end
 
-            context 'with extra kmod::blacklist parameters' do
+            context 'with a blacklist file option' do
               let(:params) do
                 {
                   modules: { 'nfs' => { 'file' => '/etc/modprobe.d/nfs.conf' } },
@@ -162,10 +174,38 @@ describe 'simp::kmod_blacklist' do
 
               it { is_expected.to compile.with_all_deps }
 
-              it 'passes them through to kmod::blacklist' do
-                is_expected.to create_kmod__blacklist('nfs').with_file('/etc/modprobe.d/nfs.conf')
+              it 'uses them for the blacklist entry' do
+                is_expected.to create_simp__kmod_blacklist__entry('nfs').with_file('/etc/modprobe.d/nfs.conf')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist nfs').with_file('/etc/modprobe.d/nfs.conf')
                 is_expected.to create_kmod__install('nfs').with_file('/etc/modprobe.d/zz_simp_disable.conf')
               end
+            end
+
+            context 'with metaparameters' do
+              let(:pre_condition) { "notify { 'site': }" }
+              let(:params) do
+                {
+                  modules: { 'nfs' => { 'tag' => 'site_kmod', 'before' => 'Notify[site]' } },
+                }
+              end
+
+              it { is_expected.to compile.with_all_deps }
+
+              it 'passes them through to the blacklist entry' do
+                is_expected.to create_simp__kmod_blacklist__entry('nfs').with(
+                  tag: 'site_kmod',
+                  before: 'Notify[site]',
+                )
+                is_expected.to create_kmod__install('nfs').with_ensure('present')
+              end
+            end
+          end
+
+          context 'with an unknown module option' do
+            let(:params) { { modules: { 'nfs' => { 'command' => '/bin/true' } } } }
+
+            it 'fails to compile' do
+              expect { is_expected.to compile.with_all_deps }.to raise_error(%r{has no parameter named 'command'})
             end
           end
 
@@ -187,7 +227,7 @@ describe 'simp::kmod_blacklist' do
             it { is_expected.to compile.with_all_deps }
 
             it 'removes the entries without adding any' do
-              is_expected.to create_kmod__blacklist('usb-storage').with_ensure('absent')
+              is_expected.to create_kmod__setting('simp::kmod_blacklist usb-storage').with_ensure('absent')
               is_expected.to create_kmod__install('usb-storage').with_ensure('absent')
               is_expected.to create_file('/etc/modprobe.d/00_simp_disable.conf').with_ensure('absent')
             end
@@ -208,7 +248,7 @@ describe 'simp::kmod_blacklist' do
 
               it 'blacklists and disables all the kmods' do
                 stock_blacklist.each do |mod|
-                  is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+                  is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
                   is_expected.to create_kmod__install(mod).with_ensure('present')
                 end
               end
@@ -232,12 +272,12 @@ describe 'simp::kmod_blacklist' do
 
               it 'blacklists and disables only the listed kmods' do
                 ['nfs', 'fuse'].each do |mod|
-                  is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+                  is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
                   is_expected.to create_kmod__install(mod).with_ensure('present')
                 end
 
                 stock_blacklist.each do |mod|
-                  is_expected.not_to create_kmod__blacklist(mod)
+                  is_expected.not_to create_kmod__setting("simp::kmod_blacklist #{mod}")
                 end
               end
 
@@ -263,10 +303,10 @@ describe 'simp::kmod_blacklist' do
               it { is_expected.to compile.with_all_deps }
 
               it 'de-duplicates and lets modules win' do
-                is_expected.to create_kmod__blacklist('bluetooth').with_ensure('present')
-                is_expected.to create_kmod__blacklist('nfs').with_ensure('present')
-                is_expected.to create_kmod__blacklist('fuse').with_ensure('present')
-                is_expected.to create_kmod__blacklist('cramfs').with_ensure('absent')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist bluetooth').with_ensure('present')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist nfs').with_ensure('present')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist fuse').with_ensure('present')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist cramfs').with_ensure('absent')
                 is_expected.to create_kmod__install('cramfs').with_ensure('absent')
               end
             end
@@ -292,11 +332,11 @@ describe 'simp::kmod_blacklist' do
               end
 
               it 'ignores blacklist and only uses custom_blacklist, as before 10.0.0' do
-                is_expected.to create_kmod__blacklist('nfs').with_ensure('present')
+                is_expected.to create_kmod__setting('simp::kmod_blacklist nfs').with_ensure('present')
                 is_expected.to create_kmod__install('nfs').with_ensure('present')
 
                 stock_blacklist.each do |mod|
-                  is_expected.not_to create_kmod__blacklist(mod)
+                  is_expected.not_to create_kmod__setting("simp::kmod_blacklist #{mod}")
                 end
               end
             end
@@ -313,7 +353,7 @@ describe 'simp::kmod_blacklist' do
 
               it 'has no effect on the blacklist' do
                 stock_blacklist.each do |mod|
-                  is_expected.to create_kmod__blacklist(mod).with_ensure('present')
+                  is_expected.to create_kmod__setting("simp::kmod_blacklist #{mod}").with_ensure('present')
                 end
               end
             end
