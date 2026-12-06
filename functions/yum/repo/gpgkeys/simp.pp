@@ -12,7 +12,7 @@ function simp::yum::repo::gpgkeys::simp() {
     'RPM-GPG-KEY-puppet-20250406',
     'RPM-GPG-KEY-puppet',
     'RPM-GPG-KEY-puppetlabs',
-    'RPM-GPG-KEY-SIMP-6',
+    'RPM-GPG-KEY-SIMP-7',
     'RPM-GPG-KEY-PGDG-94',
     # keys needed by specific OSes
     "RPM-GPG-KEY-EPEL-${facts['os']['release']['major']}",
