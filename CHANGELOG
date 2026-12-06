@@ -7,6 +7,10 @@
 - Drop the dependencies on the archived `simp/chkrootkit`, `simp/simp_openldap`
   and `simp/sudosh` modules
 
+* Thu Dec 03 2026 Steven Pritchard <steve@sicura.us> - 11.0.2
+- `simp::yum::repo::gpgkeys::simp()` lists `RPM-GPG-KEY-SIMP-7` in place
+  of the expired `RPM-GPG-KEY-SIMP-6`, matching simp-gpgkeys 4.0.1
+
 * Wed Dec 02 2026 Hazel Caballero <hazel@sicura.us> - 11.0.2
 - Fixed `simp::kmod_blacklist` with puppet/kmod versions whose
   `kmod::blacklist` also writes `install <mod> /bin/false`, which overrides
