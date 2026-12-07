@@ -1,3 +1,12 @@
+* Fri Dec 04 2026 Steven Pritchard <steve@sicura.us> - 12.0.0
+- BREAKING CHANGE: `simp::admin::logged_shell` no longer accepts `sudosh`;
+  `tlog` is the only supported logged shell. Remove any
+  `simp::admin::logged_shell: sudosh` setting from Hiera
+- `simp::admin` no longer removes leftover sudosh2 profile scripts from
+  `/etc/profile.d`
+- Drop the dependencies on the archived `simp/chkrootkit`, `simp/simp_openldap`
+  and `simp/sudosh` modules
+
 * Fri Dec 04 2026 Steven Pritchard <steve@sicura.us> - 11.1.0
 - Allow `simp/pupmod` 13.x, `simp/sssd` 11.x, `simp/ssh` 10.x and 11.x,
   `simp/stunnel` 10.x, `simp/iptables` 10.x and `simp/tftpboot` 9.x. simp
