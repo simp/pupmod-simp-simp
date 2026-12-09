@@ -9,11 +9,9 @@ function simp::yum::repo::gpgkeys::simp() {
 
   [
     # Common keys, distributed in simp-gpgkeys
-    'RPM-GPG-KEY-puppet-20250406',
-    'RPM-GPG-KEY-puppet',
-    'RPM-GPG-KEY-puppetlabs',
+    'RPM-GPG-KEY-openvox',
     'RPM-GPG-KEY-SIMP-7',
-    'RPM-GPG-KEY-PGDG-94',
+    'RPM-GPG-KEY-PGDG',
     # keys needed by specific OSes
     "RPM-GPG-KEY-EPEL-${facts['os']['release']['major']}",
   ] + simp::yum::repo::gpgkeys::os_updates()
