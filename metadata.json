@@ -1,6 +1,6 @@
 {
   "name": "simp-simp",
-  "version": "12.0.1",
+  "version": "12.1.0",
   "author": "SIMP Team",
   "summary": "default profiles for core SIMP installations",
   "license": "Apache-2.0",
@@ -109,7 +109,7 @@
     },
     {
       "name": "simp/selinux",
-      "version_requirement": ">= 2.6.1 < 5.0.0"
+      "version_requirement": ">= 5.0.0 < 6.0.0"
     },
     {
       "name": "simp/simp_apache",
@@ -166,6 +166,10 @@
     {
       "name": "simp/useradd",
       "version_requirement": ">= 0.2.2 < 5.0.0"
+    },
+    {
+      "name": "simp/vox_selinux",
+      "version_requirement": ">= 6.0.0 < 7.0.0"
     },
     {
       "name": "puppet/nsswitch",

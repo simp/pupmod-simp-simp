@@ -585,6 +585,10 @@ Ensure that the SELinux login for ``$admin_group`` is set
 * This is recommended if you set the ``__default__`` seusers mapping to
 ``user_u``
 
+* Declared as a `vox_selinux::login` resource, so don't also manage the
+  `%${admin_group}` login in `selinux::login_resources` or another
+  `vox_selinux::login`: the duplicate fails to compile
+
 @see seusers(5)
 
 Default value: `false`

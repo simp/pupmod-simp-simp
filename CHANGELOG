@@ -1,3 +1,10 @@
+* Wed Dec 09 2026 Mike Riddle <mike@sicura.us> - 12.1.0
+- `simp::admin::set_selinux_login` declares the admin group's SELinux login
+  mapping as a `vox_selinux::login` resource, since simp-selinux 5.0.0 no
+  longer ships the `selinux_login` type it used
+- Require `simp/selinux` >= 5.0.0 and add a dependency on `simp/vox_selinux`
+  >= 6.0.0
+
 * Mon Dec 07 2026 Steven Pritchard <steve@sicura.us> - 12.0.1
 - Allow puppet/chrony 6.x
 
