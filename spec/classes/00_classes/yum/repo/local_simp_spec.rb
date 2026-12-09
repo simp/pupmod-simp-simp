@@ -6,11 +6,9 @@ describe 'simp::yum::repo::local_simp' do
       let(:facts) { os_facts }
       let(:base_gpgkeys) do
         [
-          'RPM-GPG-KEY-puppet-20250406',
-          'RPM-GPG-KEY-puppet',
-          'RPM-GPG-KEY-puppetlabs',
+          'RPM-GPG-KEY-openvox',
           'RPM-GPG-KEY-SIMP-7',
-          'RPM-GPG-KEY-PGDG-94',
+          'RPM-GPG-KEY-PGDG',
         ]
       end
       let(:other_gpgkeys) do
@@ -142,10 +140,9 @@ describe 'simp::yum::repo::local_simp' do
         let(:gpgkey_string) do
           [
             'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-EPEL-8',
-            'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-PGDG-94',
+            'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-PGDG',
             'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-SIMP-7',
-            'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-puppet',
-            'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-puppetlabs',
+            'https://yum.test.simp/yum/SIMP/GPGKEYS/RPM-GPG-KEY-openvox',
           ].join("\n    ")
         end
         let(:params) do

@@ -1,3 +1,12 @@
+* Wed Dec 09 2026 Steven Pritchard <steve@sicura.us> - 13.0.0
+- BREAKING CHANGE: The `simp::yum::repo::local_simp` repositories no longer
+  list the Puppet keys `RPM-GPG-KEY-puppet`, `RPM-GPG-KEY-puppet-20250406`
+  and `RPM-GPG-KEY-puppetlabs`, and list `RPM-GPG-KEY-openvox` instead.
+  RPMs signed only by a Puppet key no longer install from these repositories
+- `RPM-GPG-KEY-PGDG-94` is replaced by `RPM-GPG-KEY-PGDG`, the key for the
+  current PostgreSQL (PGDG) repositories
+- These keys ship in simp-gpgkeys 5.0.0 and later
+
 * Wed Dec 09 2026 Mike Riddle <mike@sicura.us> - 12.1.0
 - `simp::admin::set_selinux_login` declares the admin group's SELinux login
   mapping as a `vox_selinux::login` resource, since simp-selinux 5.0.0 no
