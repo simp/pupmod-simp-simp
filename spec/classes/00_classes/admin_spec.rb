@@ -75,7 +75,7 @@ describe 'simp::admin' do
                 )
               }
 
-              it { is_expected.not_to create_selinux_login('%administrators') }
+              it { is_expected.not_to create_vox_selinux__login('simp::admin %administrators') }
             end
 
             context 'when setting tlog as the logged shell' do
@@ -212,9 +212,10 @@ describe 'simp::admin' do
               let(:params) { { set_selinux_login: true } }
 
               it {
-                is_expected.to create_selinux_login('%administrators').with(
-                  seuser: 'staff_u',
-                  mls_range: 's0-s0:c0.c1023',
+                is_expected.to create_vox_selinux__login('simp::admin %administrators').with(
+                  selinux_login_name: '%administrators',
+                  selinux_user: 'staff_u',
+                  selinux_mlsrange: 's0-s0:c0.c1023',
                 )
               }
             end

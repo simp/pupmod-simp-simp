@@ -79,6 +79,10 @@
 #   * This is recommended if you set the ``__default__`` seusers mapping to
 #   ``user_u``
 #
+#   * Declared as a `vox_selinux::login` resource, so don't also manage the
+#     ``%$admin_group`` login in `selinux::login_resources` or another
+#     `vox_selinux::login`: the duplicate fails to compile
+#
 #   @see seusers(5)
 #
 # @param selinux_user_context
@@ -222,9 +226,10 @@ class simp::admin (
     include selinux::install
 
     if $facts['os']['selinux']['current_mode'] and ($facts['os']['selinux']['current_mode'] != 'disabled') {
-      selinux_login { "%${admin_group}":
-        seuser    => $selinux_user_context,
-        mls_range => $selinux_user_mls_range,
+      vox_selinux::login { "simp::admin %${admin_group}":
+        selinux_login_name => "%${admin_group}",
+        selinux_user       => $selinux_user_context,
+        selinux_mlsrange   => $selinux_user_mls_range,
       }
     }
   }
