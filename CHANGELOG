@@ -1,3 +1,6 @@
+* Mon Dec 14 2026 Steven Pritchard <steve@sicura.us> - 13.0.1
+- Allow simp/ssh 12.x
+
 * Wed Dec 09 2026 Steven Pritchard <steve@sicura.us> - 13.0.0
 - BREAKING CHANGE: The `simp::yum::repo::local_simp` repositories no longer
   list the Puppet keys `RPM-GPG-KEY-puppet`, `RPM-GPG-KEY-puppet-20250406`
