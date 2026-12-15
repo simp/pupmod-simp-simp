@@ -1,3 +1,6 @@
+* Tue Dec 15 2026 Mike Riddle <mike@sicura.us> - 13.0.2
+- Allow simp/useradd 5.x
+
 * Mon Dec 14 2026 Steven Pritchard <steve@sicura.us> - 13.0.1
 - Allow simp/ssh 12.x
 

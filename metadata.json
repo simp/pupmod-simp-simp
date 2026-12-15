@@ -1,6 +1,6 @@
 {
   "name": "simp-simp",
-  "version": "13.0.1",
+  "version": "13.0.2",
   "author": "SIMP Team",
   "summary": "default profiles for core SIMP installations",
   "license": "Apache-2.0",
@@ -165,7 +165,7 @@
     },
     {
       "name": "simp/useradd",
-      "version_requirement": ">= 0.2.2 < 5.0.0"
+      "version_requirement": ">= 0.2.2 < 6.0.0"
     },
     {
       "name": "simp/vox_selinux",
