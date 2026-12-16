@@ -2389,11 +2389,7 @@ Data type: `Boolean`
 
 If true, have this node act as a DHCP server.
 
-Defaults to `true` on EL8 and EL9, and to `false` on EL10, which does not
-ship the ISC DHCP server that `dhcp::dhcpd` manages. On EL10, provide your
-own DHCP server.
-
-Default value: `versioncmp($facts['os']['release']['major'], '10') < 0`
+Default value: `true`
 
 ##### <a name="-simp--server--kickstart--manage_tftpboot"></a>`manage_tftpboot`
 
