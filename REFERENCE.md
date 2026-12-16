@@ -1635,10 +1635,10 @@ Default value: `simplib::lookup('simp_options::package_ensure', { 'default_value
 
 compatibility.
 
-**NOTE:** Hiera variables **must** be set appropriately under the puppetdb
+**NOTE:** Hiera variables **must** be set appropriately under the openvoxdb
 namespace
 
-All other parameters are taken directly from ``puppetdb::server``
+All other parameters are taken directly from ``openvoxdb::server``
 
 #### Parameters
 
@@ -1752,7 +1752,7 @@ Default value: `8139`
 Data type: `Array[Simp::Puppetdb::Ciphersuites]`
 
 Cipher suites supported by PuppetDB's HTTP interface (jetty).
-Used to set ``puppetdb::cipher_suites``.
+Used to set ``openvoxdb::cipher_suites``.
 
 ##### <a name="-simp--puppetdb--use_puppet_ssl_certs"></a>`use_puppet_ssl_certs`
 
@@ -1815,8 +1815,8 @@ Default value: `'simp_puppetdb'`
 Data type: `Optional[Boolean]`
 
 This parameter has been deprecated, because its corresponding
-``puppetdb::server`` parameter has been replaced with
-``puppetdb::server::read_database_jdbc_ssl_properties``.
+``openvoxdb::server`` parameter has been replaced with
+``openvoxdb::server::read_database_jdbc_ssl_properties``.
 Use $read_database_jdbc_ssl_properties = '?ssl=true' instead.
 
 Default value: `undef`
@@ -1905,7 +1905,8 @@ Default value: `true`
 
 Data type: `Integer`
 
-
+The maximum age, in days, of dead letter office entries before they are
+cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.
 
 Default value: `90`
 

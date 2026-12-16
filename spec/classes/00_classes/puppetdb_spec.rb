@@ -101,7 +101,7 @@ describe 'simp::puppetdb' do
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to contain_class('simp::puppetdb') }
             it {
-              is_expected.to contain_class('puppetdb').with(
+              is_expected.to contain_class('openvoxdb').with(
                 listen_address: '127.0.0.1',
                 listen_port: 8138,
                 open_listen_port: false,
@@ -124,19 +124,31 @@ describe 'simp::puppetdb' do
                 dlo_max_age: 90,
               )
             }
+            it { is_expected.to contain_package('openvoxdb').with_ensure('present') }
+            it { is_expected.to contain_package('openvoxdb-termini') }
+            it { is_expected.not_to contain_package('puppetdb') }
+            it { is_expected.not_to contain_package('puppetdb-termini') }
 
             unless os_facts[:systemd]
               it { is_expected.to contain_cron__user('puppetdb') }
             end
 
-            it { is_expected.to contain_class('puppetdb::master::config') }
+            it { is_expected.to contain_class('openvoxdb::master::config') }
             it {
-              is_expected.to contain_file("#{Puppet[:confdir]}/puppetdb.conf").with(
+              is_expected.to contain_file('/etc/puppetlabs/puppet/puppetdb.conf').with(
                 owner: 'root',
                 group: 'root',
                 mode: '0644',
               )
             }
+          end
+
+          context 'with dlo_max_age => 30' do
+            let(:hieradata) { 'simp__puppetdb' }
+            let(:params) { { dlo_max_age: 30 } }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_class('openvoxdb').with_dlo_max_age(30) }
           end
 
           context 'with a percentage java_max_memory' do
@@ -148,7 +160,7 @@ describe 'simp::puppetdb' do
 
             it { is_expected.to compile.with_all_deps }
             it 'computes -Xmx from the system memory fact' do
-              java_args = catalogue.resource('Class[puppetdb]')[:java_args]
+              java_args = catalogue.resource('Class[openvoxdb]')[:java_args]
               expect(java_args['-Xmx']).to eq(expected_xmx)
             end
           end
@@ -159,7 +171,7 @@ describe 'simp::puppetdb' do
 
             it { is_expected.to compile.with_all_deps }
             it 'passes -Xmx through verbatim' do
-              java_args = catalogue.resource('Class[puppetdb]')[:java_args]
+              java_args = catalogue.resource('Class[openvoxdb]')[:java_args]
               expect(java_args['-Xmx']).to eq('2g')
             end
           end
@@ -169,7 +181,7 @@ describe 'simp::puppetdb' do
             let(:params) { { read_database_ssl: true } }
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('puppetdb').with_read_database_jdbc_ssl_properties('?ssl=true') }
+            it { is_expected.to contain_class('openvoxdb').with_read_database_jdbc_ssl_properties('?ssl=true') }
           end
 
           context 'with read_database_ssl = false' do
@@ -177,7 +189,7 @@ describe 'simp::puppetdb' do
             let(:params) { { read_database_ssl: false } }
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('puppetdb').with_read_database_jdbc_ssl_properties('') }
+            it { is_expected.to contain_class('openvoxdb').with_read_database_jdbc_ssl_properties('') }
           end
 
           context 'with use_puppet_ssl_certs => false' do
@@ -190,19 +202,19 @@ describe 'simp::puppetdb' do
 
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to contain_class('simp::puppetdb') }
-            it { is_expected.to contain_class('puppetdb::master::config') }
+            it { is_expected.to contain_class('openvoxdb::master::config') }
             it { is_expected.to contain_class('pupmod::master::base') }
-            it { is_expected.to contain_class('puppetdb::master::puppetdb_conf') }
+            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf') }
             it {
-              is_expected.to contain_file("#{Puppet[:confdir]}/puppetdb.conf").with(
+              is_expected.to contain_file('/etc/puppetlabs/puppet/puppetdb.conf').with(
                 owner: 'root',
                 group: 'root',
                 mode: '0644',
               )
             }
-            it { is_expected.to contain_class('puppetdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
+            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
             it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').with_refreshonly(true) }
-            it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').that_subscribes_to('Class[puppetdb::master::puppetdb_conf]') }
+            it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').that_subscribes_to('Class[openvoxdb::master::puppetdb_conf]') }
             it { is_expected.not_to contain_exec('puppetserver_reload') }
           end
 
@@ -230,12 +242,12 @@ describe 'simp::puppetdb' do
             end
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('puppetdb::master::puppetdb_conf') }
-            it { is_expected.not_to contain_class('puppetdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
+            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf') }
+            it { is_expected.not_to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
             it { is_expected.not_to contain_class('pupmod::master::base') }
           end
 
-          context 'with puppetdb::master::config::manage_config: false' do
+          context 'with openvoxdb::master::config::manage_config: false' do
             let(:hieradata) { 'simp_puppetdb_manage_config_false' }
             let(:params) do
               {
@@ -244,7 +256,7 @@ describe 'simp::puppetdb' do
             end
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.not_to contain_file("#{Puppet[:confdir]}/puppetdb.conf") }
+            it { is_expected.not_to contain_file('/etc/puppetlabs/puppet/puppetdb.conf') }
             it { is_expected.not_to contain_class('pupmod::master::base') }
           end
         end

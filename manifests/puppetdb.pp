@@ -1,7 +1,7 @@
 # @summary This class enables a PuppetDB server with defaults set for SIMP
 # compatibility.
 #
-# **NOTE:** Hiera variables **must** be set appropriately under the puppetdb
+# **NOTE:** Hiera variables **must** be set appropriately under the openvoxdb
 # namespace
 #
 # @param trusted_nets
@@ -15,7 +15,7 @@
 #     Once PuppetDB is up, then you can switch this to exported resources mode
 #     using the **use_exported_resources** variable.
 #
-# All other parameters are taken directly from ``puppetdb::server``
+# All other parameters are taken directly from ``openvoxdb::server``
 #
 # @param listen_address
 # @param listen_port
@@ -26,7 +26,7 @@
 # @param ssl_listen_port
 # @param cipher_suites
 #   Cipher suites supported by PuppetDB's HTTP interface (jetty).
-#   Used to set ``puppetdb::cipher_suites``.
+#   Used to set ``openvoxdb::cipher_suites``.
 #
 # @param use_puppet_ssl_certs
 # @param disable_ssl
@@ -37,8 +37,8 @@
 # @param read_database_name
 # @param read_database_ssl
 #   This parameter has been deprecated, because its corresponding
-#   ``puppetdb::server`` parameter has been replaced with
-#   ``puppetdb::server::read_database_jdbc_ssl_properties``.
+#   ``openvoxdb::server`` parameter has been replaced with
+#   ``openvoxdb::server::read_database_jdbc_ssl_properties``.
 #   Use $read_database_jdbc_ssl_properties = '?ssl=true' instead.
 #
 # @param read_database_jdbc_ssl_properties
@@ -52,6 +52,9 @@
 # @param java_use_code_cache_flushing
 # @param automatic_dlo_cleanup
 # @param dlo_max_age
+#   The maximum age, in days, of dead letter office entries before they are
+#   cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.
+#
 # @param disable_update_checking
 # @param firewall
 #
@@ -118,7 +121,7 @@ class simp::puppetdb (
     $_java_max_memory = $java_max_memory
   }
 
-  if !defined('puppetdb::java_args') or empty($puppetdb::java_args) {
+  if !defined('openvoxdb::java_args') or empty($openvoxdb::java_args) {
     $_java_heapdump_on_oom = $java_heapdump_on_oom ? {
       true    => '-XX:+HeapDumpOnOutOfMemoryError',
       default => '-XX:-HeapDumpOnOutOfMemoryError'
@@ -147,7 +150,7 @@ class simp::puppetdb (
   }
 
   else {
-    $_java_args = $puppetdb::java_args
+    $_java_args = $openvoxdb::java_args
   }
 
   $_my_defaults = {
@@ -169,16 +172,16 @@ class simp::puppetdb (
     'manage_firewall'                   => ($manage_firewall and !($_simp_manage_firewall)),
     'java_args'                         => $_java_args,
     'automatic_dlo_cleanup'             => $automatic_dlo_cleanup,
-    'dlo_max_age'                       => 90,
+    'dlo_max_age'                       => $dlo_max_age,
     'disable_update_checking'           => $disable_update_checking,
   }
 
-  class { 'puppetdb': * => $_my_defaults }
+  class { 'openvoxdb': * => $_my_defaults }
 
-  include 'puppetdb::master::config'
+  include 'openvoxdb::master::config'
 
-  if defined(Class['puppetdb::master::puppetdb_conf']) {
-    # When puppetdb::master::config::manage_config is true (the default),
+  if defined(Class['openvoxdb::master::puppetdb_conf']) {
+    # When openvoxdb::master::config::manage_config is true (the default),
     # puppetdb.conf is managed using the inifile module, which creates
     # the file if it doesn't exist without explicitly setting ownership
     # and permissions.  To ensure the file is usable, no matter what the
@@ -187,9 +190,9 @@ class simp::puppetdb (
     #
     # This smells like an upstream issue, and other have agreed
     # https://tickets.puppetlabs.com/browse/MODULES-5391
-    # If puppetlabs/puppetdb gets updated, watch out for duplicate
+    # If openvoxdb gets updated, watch out for duplicate
     # declaration errors for this file resource.
-    file { "${puppetdb::master::puppetdb_conf::puppet_confdir}/puppetdb.conf":
+    file { "${openvoxdb::master::puppetdb_conf::puppet_confdir}/puppetdb.conf":
       ensure => file,
       owner  => 'root',
       group  => 'root',
@@ -202,14 +205,14 @@ class simp::puppetdb (
     owner  => 'puppetdb',
     group  => 'puppetdb',
     mode   => '0640',
-    before => Service[$puppetdb::puppetdb_service],
+    before => Service[$openvoxdb::puppetdb_service],
   }
 
-  if $manage_puppetserver and defined(Class['puppetdb::master::puppetdb_conf']) {
+  if $manage_puppetserver and defined(Class['openvoxdb::master::puppetdb_conf']) {
     # We will need to restart the puppet master service if certain config
     # files are changed, so here we make sure it's in the catalog.
     include 'pupmod::master::base'
-    Class['puppetdb::master::puppetdb_conf'] ~> Class['pupmod::master::base']
+    Class['openvoxdb::master::puppetdb_conf'] ~> Class['pupmod::master::base']
 
     # pupmod::master::base only reloads puppetserver (and installs the reload
     # helper script) when its `helper_scripts` parameter is true, which is no
@@ -224,24 +227,24 @@ class simp::puppetdb (
         command     => '/opt/puppetlabs/bin/puppetserver reload',
         onlyif      => "/usr/bin/systemctl is-active --quiet ${pupmod::master::service::service_name}",
         refreshonly => true,
-        subscribe   => Class['puppetdb::master::puppetdb_conf'],
+        subscribe   => Class['openvoxdb::master::puppetdb_conf'],
       }
     }
   }
 
   # We need to do this to make PuppetDB use the system puppet certificates
   if $use_puppet_ssl_certs {
-    File<| title == $puppetdb::ssl_key_path |> {
+    File<| title == $openvoxdb::ssl_key_path |> {
       content   => undef,
       show_diff => false,
       source    => "file://${facts['puppet_settings']['main']['hostprivkey']}"
     }
-    File<| title == $puppetdb::ssl_cert_path |> {
+    File<| title == $openvoxdb::ssl_cert_path |> {
       content   => undef,
       show_diff => false,
       source    => "file://${facts['puppet_settings']['main']['hostcert']}"
     }
-    File<| title == $puppetdb::ssl_ca_cert_path |> {
+    File<| title == $openvoxdb::ssl_ca_cert_path |> {
       content   => undef,
       show_diff => false,
       source    => "file://${facts['puppet_settings']['main']['localcacert']}"
@@ -253,10 +256,10 @@ class simp::puppetdb (
     include 'iptables'
 
     iptables::listen::tcp_stateful { 'puppetdb':
-      dports       => [$puppetdb::ssl_listen_port],
+      dports       => [$openvoxdb::ssl_listen_port],
       trusted_nets => $trusted_nets,
       # Need this for the auto-connect test script
-      before       => Service[$puppetdb::puppetdb_service],
+      before       => Service[$openvoxdb::puppetdb_service],
     }
   }
 }
