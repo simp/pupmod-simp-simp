@@ -18,10 +18,6 @@
 # @param manage_dhcp
 #   If true, have this node act as a DHCP server.
 #
-#   Defaults to `true` on EL8 and EL9, and to `false` on EL10, which does not
-#   ship the ISC DHCP server that `dhcp::dhcpd` manages. On EL10, provide your
-#   own DHCP server.
-#
 # @param manage_tftpboot
 #   If true, have this node act as a TFTP server.
 #
@@ -48,7 +44,7 @@
 class simp::server::kickstart (
   Simplib::Netlist       $trusted_nets                 = simplib::lookup('simp_options::trusted_nets', { 'default_value' => ['127.0.0.1','::1'] }),
   Stdlib::Absolutepath   $data_dir                     = '/var/www',
-  Boolean                $manage_dhcp                  = versioncmp($facts['os']['release']['major'], '10') < 0,
+  Boolean                $manage_dhcp                  = true,
   Boolean                $manage_tftpboot              = true,
   Boolean                $manage_runpuppet             = false,
   Boolean                $manage_simp_client_bootstrap = true,
