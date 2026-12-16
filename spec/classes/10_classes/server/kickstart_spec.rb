@@ -33,12 +33,24 @@ describe 'simp::server::kickstart' do
 
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to create_class('simp_apache') }
-            it { is_expected.to create_class('dhcp::dhcpd') }
+            # EL10 does not ship the ISC DHCP server that dhcp::dhcpd manages
+            if os_facts[:os][:release][:major].to_i >= 10
+              it { is_expected.not_to create_class('dhcp::dhcpd') }
+            else
+              it { is_expected.to create_class('dhcp::dhcpd') }
+            end
             it { is_expected.to create_class('tftpboot') }
             it { is_expected.to create_simp_apache__site('ks').with_content(%r{Allow from 1.2.3.0/24}) }
             it { is_expected.to create_simp_apache__site('ks').with_content(%r{Allow from 5.6.0.0/16}) }
             it { is_expected.to create_file('/var/www/ks').with_mode('2640') }
             it { is_expected.to contain_class('simp::server::kickstart::simp_client_bootstrap') }
+          end
+
+          context 'manage_dhcp = true' do
+            let(:params) { { manage_dhcp: true } }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to create_class('dhcp::dhcpd') }
           end
 
           context 'manage_dhcp = false' do

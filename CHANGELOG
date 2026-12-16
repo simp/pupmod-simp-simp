@@ -1,3 +1,9 @@
+* Wed Dec 16 2026 Hazel Caballero <hazel@sicura.us> - 13.0.3
+- Fix `simp::server::kickstart` on EL10, where it tried to manage the ISC DHCP
+  server, which EL10 does not ship. `manage_dhcp` now defaults to `false` on
+  EL10, so an EL10 kickstart server needs a DHCP server you provide. EL8 and
+  EL9 still default to `true`
+
 * Tue Dec 15 2026 Mike Riddle <mike@sicura.us> - 13.0.2
 - Allow simp/useradd 5.x
 
