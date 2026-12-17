@@ -1918,9 +1918,9 @@ Data type: `Optional[String[1]]`
 The PostgreSQL major version for the local PuppetDB database.  Only used
 when the database is managed on this host.
 
-When unset, a new server gets version 17.  If this host already has a
+When unset, a new server gets version 16.  If this host already has a
 PostgreSQL cluster of a different major version and no cluster of version
-17, the catalog fails: installing 17 would create an empty database next
+16, the catalog fails: installing 16 would create an empty database next
 to the existing one.  Set this to the existing version to keep it.
 
 Default value: `undef`

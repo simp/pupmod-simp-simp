@@ -69,8 +69,8 @@ any other location.
 `simp::puppetdb::dlo_max_age` is now passed to PuppetDB and must be at least 1.
 
 A server with a local PostgreSQL database must keep its PostgreSQL version.
-`simp::puppetdb` installs PostgreSQL 17 on a new server. When the host already
-has a cluster of another major version (for example 14) and none of 17, the
+`simp::puppetdb` installs PostgreSQL 16 on a new server. When the host already
+has a cluster of another major version (for example 14) and none of 16, the
 catalog fails and names the existing version. Set
 `simp::puppetdb::postgres_version` to it, for example `'14'`, to keep the
 database. The fact `simp_postgresql_data_versions` lists the versions found.

@@ -59,9 +59,9 @@
 #   The PostgreSQL major version for the local PuppetDB database.  Only used
 #   when the database is managed on this host.
 #
-#   When unset, a new server gets version 17.  If this host already has a
+#   When unset, a new server gets version 16.  If this host already has a
 #   PostgreSQL cluster of a different major version and no cluster of version
-#   17, the catalog fails: installing 17 would create an empty database next
+#   16, the catalog fails: installing 16 would create an empty database next
 #   to the existing one.  Set this to the existing version to keep it.
 #
 # @param disable_update_checking
@@ -124,7 +124,7 @@ class simp::puppetdb (
   # A new server gets the newest supported PostgreSQL.  Never pick a different
   # major version for a host that already has a cluster: that installs a new
   # server and an empty database.
-  $_default_postgres_version = '17'
+  $_default_postgres_version = '16'
 
   if $postgres_version =~ Undef and lookup('openvoxdb::manage_dbserver', Boolean, 'first', true) {
     $_existing_postgres_versions = pick($facts['simp_postgresql_data_versions'], [])

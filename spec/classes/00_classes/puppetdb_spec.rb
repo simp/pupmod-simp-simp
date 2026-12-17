@@ -122,7 +122,7 @@ describe 'simp::puppetdb' do
                 automatic_dlo_cleanup: true,
                 disable_update_checking: true,
                 dlo_max_age: 90,
-                postgres_version: '17',
+                postgres_version: '16',
               )
             }
             it { is_expected.to contain_package('openvoxdb').with_ensure('present') }
@@ -145,11 +145,11 @@ describe 'simp::puppetdb' do
             }
           end
 
-          context 'with postgres_version => 16' do
-            let(:params) { { postgres_version: '16' } }
+          context 'with postgres_version => 17' do
+            let(:params) { { postgres_version: '17' } }
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('openvoxdb').with_postgres_version('16') }
+            it { is_expected.to contain_class('openvoxdb').with_postgres_version('17') }
           end
 
           context 'with a PostgreSQL 14 cluster already on the host' do
@@ -173,15 +173,15 @@ describe 'simp::puppetdb' do
             end
           end
 
-          context 'with PostgreSQL 14 and 17 clusters already on the host' do
-            let(:facts) { super().merge(simp_postgresql_data_versions: ['14', '17']) }
+          context 'with PostgreSQL 14 and 16 clusters already on the host' do
+            let(:facts) { super().merge(simp_postgresql_data_versions: ['14', '16']) }
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('openvoxdb').with_postgres_version('17') }
+            it { is_expected.to contain_class('openvoxdb').with_postgres_version('16') }
           end
 
           context 'with no cluster on the host' do
-            it { is_expected.to contain_class('openvoxdb').with_postgres_version('17') }
+            it { is_expected.to contain_class('openvoxdb').with_postgres_version('16') }
           end
 
           context 'with dlo_max_age => 30' do
