@@ -62,7 +62,7 @@ fixtures:
     postgresql: https://github.com/simp/puppetlabs-postgresql.git
     openvoxdb:
       repo: https://github.com/voxpupuli/puppet-openvoxdb.git
-      ref: v9.4.0
+      ref: v9.5.0
     pupmod: https://github.com/simp/pupmod-simp-pupmod.git
     puppet_authorization: https://github.com/simp/puppetlabs-puppet_authorization.git
     resolv: https://github.com/simp/pupmod-simp-resolv.git
