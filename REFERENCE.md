@@ -1635,10 +1635,10 @@ Default value: `simplib::lookup('simp_options::package_ensure', { 'default_value
 
 compatibility.
 
-**NOTE:** Hiera variables **must** be set appropriately under the puppetdb
+**NOTE:** Hiera variables **must** be set appropriately under the openvoxdb
 namespace
 
-All other parameters are taken directly from ``puppetdb::server``
+All other parameters are taken directly from ``openvoxdb::server``
 
 #### Parameters
 
@@ -1672,6 +1672,7 @@ The following parameters are available in the `simp::puppetdb` class:
 * [`java_use_code_cache_flushing`](#-simp--puppetdb--java_use_code_cache_flushing)
 * [`automatic_dlo_cleanup`](#-simp--puppetdb--automatic_dlo_cleanup)
 * [`dlo_max_age`](#-simp--puppetdb--dlo_max_age)
+* [`postgres_version`](#-simp--puppetdb--postgres_version)
 * [`disable_update_checking`](#-simp--puppetdb--disable_update_checking)
 * [`firewall`](#-simp--puppetdb--firewall)
 
@@ -1752,7 +1753,7 @@ Default value: `8139`
 Data type: `Array[Simp::Puppetdb::Ciphersuites]`
 
 Cipher suites supported by PuppetDB's HTTP interface (jetty).
-Used to set ``puppetdb::cipher_suites``.
+Used to set ``openvoxdb::cipher_suites``.
 
 ##### <a name="-simp--puppetdb--use_puppet_ssl_certs"></a>`use_puppet_ssl_certs`
 
@@ -1815,8 +1816,8 @@ Default value: `'simp_puppetdb'`
 Data type: `Optional[Boolean]`
 
 This parameter has been deprecated, because its corresponding
-``puppetdb::server`` parameter has been replaced with
-``puppetdb::server::read_database_jdbc_ssl_properties``.
+``openvoxdb::server`` parameter has been replaced with
+``openvoxdb::server::read_database_jdbc_ssl_properties``.
 Use $read_database_jdbc_ssl_properties = '?ssl=true' instead.
 
 Default value: `undef`
@@ -1903,11 +1904,26 @@ Default value: `true`
 
 ##### <a name="-simp--puppetdb--dlo_max_age"></a>`dlo_max_age`
 
-Data type: `Integer`
+Data type: `Integer[1]`
 
-
+The maximum age, in days, of dead letter office entries before they are
+cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.
 
 Default value: `90`
+
+##### <a name="-simp--puppetdb--postgres_version"></a>`postgres_version`
+
+Data type: `Optional[String[1]]`
+
+The PostgreSQL major version for the local PuppetDB database.  Only used
+when the database is managed on this host.
+
+When unset, a new server gets version 17.  If this host already has a
+PostgreSQL cluster of a different major version and no cluster of version
+17, the catalog fails: installing 17 would create an empty database next
+to the existing one.  Set this to the existing version to keep it.
+
+Default value: `undef`
 
 ##### <a name="-simp--puppetdb--disable_update_checking"></a>`disable_update_checking`
 

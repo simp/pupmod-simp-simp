@@ -1,0 +1,3 @@
+---
+openvoxdb::master::config::manage_config: false
+openvoxdb::master::config::manage_routes: false

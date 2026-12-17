@@ -1,3 +1,26 @@
+* Wed Dec 16 2026 Hazel Caballero <hazel@sicura.us> - 14.0.0
+- BREAKING CHANGE: `simp::puppetdb` now uses the `puppet/openvoxdb` module
+  instead of `puppetlabs/puppetdb`, and installs `openvoxdb` and
+  `openvoxdb-termini`, the package names the OpenVox repositories provide.
+  Hiera keys under `puppetdb::` (for example
+  `puppetdb::master::config::puppetdb_server`) must be renamed to
+  `openvoxdb::`. `puppetdb::globals::puppet_confdir` is gone: `openvoxdb`
+  uses `/etc/puppetlabs/puppet`, or set
+  `openvoxdb::master::config::puppet_confdir`.
+- Fix `simp::puppetdb::dlo_max_age`, which was ignored: PuppetDB always got
+  90 days. It is now passed through, and must be at least 1.
+- Add `simp::puppetdb::postgres_version`. A new server gets PostgreSQL 17. A
+  host that already has a PostgreSQL cluster of another major version, and none
+  of 17, fails to compile until the parameter is set to that version, so the
+  existing database is kept instead of an empty one being created. Add the fact
+  `simp_postgresql_data_versions`.
+- `simp::puppetdb` declares `openvoxdb::master::config` with `restart_puppet`
+  false, because it reloads puppetserver itself when `puppetdb.conf` or
+  `routes.yaml` changes. The Hiera key
+  `puppetdb::master::config::restart_puppet: false` is no longer needed.
+- Require OpenVox 8.19.0 or later, the oldest version `puppet/openvoxdb`
+  supports.
+
 * Tue Dec 15 2026 Mike Riddle <mike@sicura.us> - 13.0.2
 - Allow simp/useradd 5.x
 

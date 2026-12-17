@@ -7,6 +7,7 @@
 #### Table of Contents
 
 1. [Overview](#overview)
+    * [Breaking changes in 14.0.0](#breaking-changes-in-1400)
     * [Breaking changes in 11.0.0](#breaking-changes-in-1100)
     * [Breaking changes in 10.0.0](#breaking-changes-in-1000)
 2. [Module Description - What the module does and why it is useful](#module-description)
@@ -42,6 +43,37 @@ compliance_engine::enforcement:
 
 or set the modules' parameters directly. The `simp::sssd::client` LDAP domain
 is listed with `sssd::domains_entries` (`sssd::domains` is deprecated).
+
+## Breaking changes in 14.0.0
+
+`simp::puppetdb` now uses the [`puppet/openvoxdb`](https://github.com/voxpupuli/puppet-openvoxdb)
+module instead of `puppetlabs/puppetdb`, and installs the OpenVox packages
+`openvoxdb` and `openvoxdb-termini`. The OpenVox repositories don't provide
+`puppetdb` or `puppetdb-termini`. The service name (`puppetdb.service`) and
+the paths (`/etc/puppetlabs/puppetdb`) are unchanged.
+
+The module's classes and parameters are renamed from `puppetdb::` to
+`openvoxdb::`, so Hiera keys for the old names are no longer used. Rename
+them, for example:
+
+| Before | After |
+|---|---|
+| `puppetdb::master::config::puppetdb_server` | `openvoxdb::master::config::puppetdb_server` |
+| `puppetdb::master::config::puppetdb_port` | `openvoxdb::master::config::puppetdb_port` |
+
+Puppet's configuration directory is no longer read from
+`puppetdb::globals::puppet_confdir`. `openvoxdb` uses
+`/etc/puppetlabs/puppet`; set `openvoxdb::master::config::puppet_confdir` for
+any other location.
+
+`simp::puppetdb::dlo_max_age` is now passed to PuppetDB and must be at least 1.
+
+A server with a local PostgreSQL database must keep its PostgreSQL version.
+`simp::puppetdb` installs PostgreSQL 17 on a new server. When the host already
+has a cluster of another major version (for example 14) and none of 17, the
+catalog fails and names the existing version. Set
+`simp::puppetdb::postgres_version` to it, for example `'14'`, to keep the
+database. The fact `simp_postgresql_data_versions` lists the versions found.
 
 ## Breaking changes in 11.0.0
 

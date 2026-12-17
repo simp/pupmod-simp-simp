@@ -1,6 +1,4 @@
 ---
-# This setting (which exists in the sample SIMP server config,
-# puppet.your.domain.yaml) is required to avoid conflicts in the
-# management of the puppet service by pupmod::master::base and
-# puppetdb::master::config.
-puppetdb::master::config::restart_puppet: false
+# No settings: pupmod leaves the puppetserver service unmanaged, so
+# simp::puppetdb must not declare Service[puppetserver].
+{}
