@@ -239,11 +239,18 @@ class simp::puppetdb (
     before => Service[$openvoxdb::puppetdb_service],
   }
 
-  if $manage_puppetserver and defined(Class['openvoxdb::master::puppetdb_conf']) {
+  # The classes whose files puppetserver reads, so a change to one reloads it
+  $_reload_triggers = ['openvoxdb::master::puppetdb_conf', 'openvoxdb::master::routes'].filter |$_class| {
+    defined(Class[$_class])
+  }.map |$_class| {
+    Class[$_class]
+  }
+
+  if $manage_puppetserver and !empty($_reload_triggers) {
     # We will need to restart the puppet master service if certain config
     # files are changed, so here we make sure it's in the catalog.
     include 'pupmod::master::base'
-    Class['openvoxdb::master::puppetdb_conf'] ~> Class['pupmod::master::base']
+    $_reload_triggers ~> Class['pupmod::master::base']
 
     # pupmod::master::base only reloads puppetserver (and installs the reload
     # helper script) when its `helper_scripts` parameter is true, which is no
@@ -258,7 +265,7 @@ class simp::puppetdb (
         command     => '/opt/puppetlabs/bin/puppetserver reload',
         onlyif      => "/usr/bin/systemctl is-active --quiet ${pupmod::master::service::service_name}",
         refreshonly => true,
-        subscribe   => Class['openvoxdb::master::puppetdb_conf'],
+        subscribe   => $_reload_triggers,
       }
     }
   }

@@ -15,8 +15,11 @@
   existing database is kept instead of an empty one being created. Add the fact
   `simp_postgresql_data_versions`.
 - `simp::puppetdb` declares `openvoxdb::master::config` with `restart_puppet`
-  false, because it reloads puppetserver itself. The Hiera key
+  false, because it reloads puppetserver itself when `puppetdb.conf` or
+  `routes.yaml` changes. The Hiera key
   `puppetdb::master::config::restart_puppet: false` is no longer needed.
+- Require OpenVox 8.19.0 or later, the oldest version `puppet/openvoxdb`
+  supports.
 
 * Tue Dec 15 2026 Mike Riddle <mike@sicura.us> - 13.0.2
 - Allow simp/useradd 5.x

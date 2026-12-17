@@ -263,7 +263,19 @@ describe 'simp::puppetdb' do
             it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
             it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').with_refreshonly(true) }
             it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').that_subscribes_to('Class[openvoxdb::master::puppetdb_conf]') }
+            it { is_expected.to contain_class('openvoxdb::master::routes').that_notifies('Class[pupmod::master::base]') }
+            it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').that_subscribes_to('Class[openvoxdb::master::routes]') }
             it { is_expected.not_to contain_exec('puppetserver_reload') }
+          end
+
+          context 'with openvoxdb::master::config::manage_routes => false' do
+            let(:hieradata) { 'simp__puppetdb_no_routes' }
+            let(:params) { { use_puppet_ssl_certs: false } }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.not_to contain_class('openvoxdb::master::routes') }
+            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
+            it { is_expected.to contain_exec('simp_puppetdb_puppetserver_reload').that_subscribes_to('Class[openvoxdb::master::puppetdb_conf]') }
           end
 
           context 'with use_puppet_ssl_certs => false and pupmod::master::base::helper_scripts => true' do
@@ -316,7 +328,18 @@ describe 'simp::puppetdb' do
 
             it { is_expected.to compile.with_all_deps }
             it { is_expected.not_to contain_file('/etc/puppetlabs/puppet/puppetdb.conf') }
+            it { is_expected.not_to contain_class('openvoxdb::master::puppetdb_conf') }
+            it { is_expected.to contain_class('openvoxdb::master::routes').that_notifies('Class[pupmod::master::base]') }
+          end
+
+          context 'with openvoxdb::master::config manage_config and manage_routes both false' do
+            let(:hieradata) { 'simp_puppetdb_manage_nothing' }
+            let(:params) { { use_puppet_ssl_certs: false } }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.not_to contain_class('openvoxdb::master::routes') }
             it { is_expected.not_to contain_class('pupmod::master::base') }
+            it { is_expected.not_to contain_exec('simp_puppetdb_puppetserver_reload') }
           end
         end
       end
