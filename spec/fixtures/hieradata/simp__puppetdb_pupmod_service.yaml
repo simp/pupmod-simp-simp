@@ -1,0 +1,7 @@
+---
+# pupmod manages the puppetserver service (the simp:defaults profile of pupmod
+# sets these), so pupmod::master::service declares Service[puppetserver]. No
+# openvoxdb::master::config::restart_puppet override: simp::puppetdb must not
+# declare the service a second time.
+pupmod::master::service::service_ensure: running
+pupmod::master::service::service_enable: true

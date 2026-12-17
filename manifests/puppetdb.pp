@@ -55,6 +55,12 @@
 #   The maximum age, in days, of dead letter office entries before they are
 #   cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.
 #
+# @param postgres_version
+#   The PostgreSQL major version for the local PuppetDB database.  Set to
+#   the version `puppetlabs/puppetdb` installed before ``simp::puppetdb``
+#   moved to `puppet/openvoxdb`, so an existing server keeps its database.
+#   Only used when the database is managed on this host.
+#
 # @param disable_update_checking
 # @param firewall
 #
@@ -89,6 +95,7 @@ class simp::puppetdb (
   Boolean                             $java_use_code_cache_flushing      = true,
   Boolean                             $automatic_dlo_cleanup             = true,
   Integer[1]                          $dlo_max_age                       = 90,
+  String[1]                           $postgres_version                  = '17',
   Boolean                             $disable_update_checking           = true,
   Boolean                             $firewall                          = simplib::lookup('simp_options::firewall', { 'default_value' => false })
 ) {
@@ -173,10 +180,19 @@ class simp::puppetdb (
     'java_args'                         => $_java_args,
     'automatic_dlo_cleanup'             => $automatic_dlo_cleanup,
     'dlo_max_age'                       => $dlo_max_age,
+    'postgres_version'                  => $postgres_version,
     'disable_update_checking'           => $disable_update_checking,
   }
 
   class { 'openvoxdb': * => $_my_defaults }
+
+  if $manage_puppetserver {
+    # openvoxdb::master::config declares Service[puppetserver] only if nothing
+    # has declared it yet, which depends on parse order. When pupmod manages
+    # the service, pupmod::master::service declares it, so include that class
+    # first. It declares nothing while pupmod leaves the service unmanaged.
+    include 'pupmod::master::service'
+  }
 
   include 'openvoxdb::master::config'
 

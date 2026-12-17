@@ -122,6 +122,7 @@ describe 'simp::puppetdb' do
                 automatic_dlo_cleanup: true,
                 disable_update_checking: true,
                 dlo_max_age: 90,
+                postgres_version: '17',
               )
             }
             it { is_expected.to contain_package('openvoxdb').with_ensure('present') }
@@ -141,6 +142,13 @@ describe 'simp::puppetdb' do
                 mode: '0644',
               )
             }
+          end
+
+          context 'with postgres_version => 16' do
+            let(:params) { { postgres_version: '16' } }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_class('openvoxdb').with_postgres_version('16') }
           end
 
           context 'with dlo_max_age => 30' do
@@ -252,6 +260,15 @@ describe 'simp::puppetdb' do
             it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf') }
             it { is_expected.not_to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
             it { is_expected.not_to contain_class('pupmod::master::base') }
+          end
+
+          context 'with pupmod managing the puppetserver service' do
+            let(:hieradata) { 'simp__puppetdb_pupmod_service' }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_class('pupmod::master::service') }
+            it { is_expected.to contain_service('puppetserver').with_ensure('running').with_enable(true) }
+            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Service[puppetserver]') }
           end
 
           context 'with openvoxdb::master::config::manage_config: false' do

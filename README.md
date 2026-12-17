@@ -54,15 +54,12 @@ the paths (`/etc/puppetlabs/puppetdb`) are unchanged.
 
 The module's classes and parameters are renamed from `puppetdb::` to
 `openvoxdb::`, so Hiera keys for the old names are no longer used. Rename
-them, for example (a site that sets `restart_puppet: false` must rename it, or
-openvoxdb manages `Service[puppetserver]`, which conflicts with
-`pupmod::master::base`):
+them, for example:
 
 | Before | After |
 |---|---|
 | `puppetdb::master::config::puppetdb_server` | `openvoxdb::master::config::puppetdb_server` |
 | `puppetdb::master::config::puppetdb_port` | `openvoxdb::master::config::puppetdb_port` |
-| `puppetdb::master::config::restart_puppet` | `openvoxdb::master::config::restart_puppet` |
 
 Puppet's configuration directory is no longer read from
 `puppetdb::globals::puppet_confdir`. `openvoxdb` uses

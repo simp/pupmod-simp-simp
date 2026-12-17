@@ -1672,6 +1672,7 @@ The following parameters are available in the `simp::puppetdb` class:
 * [`java_use_code_cache_flushing`](#-simp--puppetdb--java_use_code_cache_flushing)
 * [`automatic_dlo_cleanup`](#-simp--puppetdb--automatic_dlo_cleanup)
 * [`dlo_max_age`](#-simp--puppetdb--dlo_max_age)
+* [`postgres_version`](#-simp--puppetdb--postgres_version)
 * [`disable_update_checking`](#-simp--puppetdb--disable_update_checking)
 * [`firewall`](#-simp--puppetdb--firewall)
 
@@ -1909,6 +1910,17 @@ The maximum age, in days, of dead letter office entries before they are
 cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.
 
 Default value: `90`
+
+##### <a name="-simp--puppetdb--postgres_version"></a>`postgres_version`
+
+Data type: `String[1]`
+
+The PostgreSQL major version for the local PuppetDB database.  Set to
+the version `puppetlabs/puppetdb` installed before ``simp::puppetdb``
+moved to `puppet/openvoxdb`, so an existing server keeps its database.
+Only used when the database is managed on this host.
+
+Default value: `'17'`
 
 ##### <a name="-simp--puppetdb--disable_update_checking"></a>`disable_update_checking`
 

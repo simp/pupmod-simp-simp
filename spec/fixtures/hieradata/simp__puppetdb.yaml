@@ -1,6 +1,4 @@
 ---
-# This setting (which exists in the sample SIMP server config,
-# puppet.your.domain.yaml) is required to avoid conflicts in the
-# management of the puppet service by pupmod::master::base and
-# openvoxdb::master::config.
-openvoxdb::master::config::restart_puppet: false
+# No openvoxdb::master::config::restart_puppet override: simp::puppetdb must
+# compile with openvoxdb's default, next to pupmod::master::base.
+{}
