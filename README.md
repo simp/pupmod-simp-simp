@@ -54,18 +54,22 @@ the paths (`/etc/puppetlabs/puppetdb`) are unchanged.
 
 The module's classes and parameters are renamed from `puppetdb::` to
 `openvoxdb::`, so Hiera keys for the old names are no longer used. Rename
-them, for example:
+them, for example (a site that sets `restart_puppet: false` must rename it, or
+openvoxdb manages `Service[puppetserver]`, which conflicts with
+`pupmod::master::base`):
 
 | Before | After |
 |---|---|
 | `puppetdb::master::config::puppetdb_server` | `openvoxdb::master::config::puppetdb_server` |
 | `puppetdb::master::config::puppetdb_port` | `openvoxdb::master::config::puppetdb_port` |
-| `puppetdb::java_args` | `openvoxdb::java_args` |
+| `puppetdb::master::config::restart_puppet` | `openvoxdb::master::config::restart_puppet` |
 
 Puppet's configuration directory is no longer read from
 `puppetdb::globals::puppet_confdir`. `openvoxdb` uses
 `/etc/puppetlabs/puppet`; set `openvoxdb::master::config::puppet_confdir` for
 any other location.
+
+`simp::puppetdb::dlo_max_age` is now passed to PuppetDB and must be at least 1.
 
 ## Breaking changes in 11.0.0
 

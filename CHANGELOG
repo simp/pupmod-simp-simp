@@ -3,12 +3,13 @@
   instead of `puppetlabs/puppetdb`, and installs `openvoxdb` and
   `openvoxdb-termini`, the package names the OpenVox repositories provide.
   Hiera keys under `puppetdb::` (for example
-  `puppetdb::master::config::puppetdb_server`) must be renamed to
+  `puppetdb::master::config::puppetdb_server` and
+  `puppetdb::master::config::restart_puppet`) must be renamed to
   `openvoxdb::`. `puppetdb::globals::puppet_confdir` is gone: `openvoxdb`
   uses `/etc/puppetlabs/puppet`, or set
   `openvoxdb::master::config::puppet_confdir`.
 - Fix `simp::puppetdb::dlo_max_age`, which was ignored: PuppetDB always got
-  90 days.
+  90 days. It is now passed through, and must be at least 1.
 
 * Tue Dec 15 2026 Mike Riddle <mike@sicura.us> - 13.0.2
 - Allow simp/useradd 5.x

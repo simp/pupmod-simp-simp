@@ -151,6 +151,13 @@ describe 'simp::puppetdb' do
             it { is_expected.to contain_class('openvoxdb').with_dlo_max_age(30) }
           end
 
+          context 'with dlo_max_age => 0' do
+            let(:hieradata) { 'simp__puppetdb' }
+            let(:params) { { dlo_max_age: 0 } }
+
+            it { is_expected.to compile.and_raise_error(%r{dlo_max_age}) }
+          end
+
           context 'with a percentage java_max_memory' do
             let(:hieradata) { 'simp__puppetdb' }
             let(:params) { { java_max_memory: '40%' } }

@@ -1903,7 +1903,7 @@ Default value: `true`
 
 ##### <a name="-simp--puppetdb--dlo_max_age"></a>`dlo_max_age`
 
-Data type: `Integer`
+Data type: `Integer[1]`
 
 The maximum age, in days, of dead letter office entries before they are
 cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.

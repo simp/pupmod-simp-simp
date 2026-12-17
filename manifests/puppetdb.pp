@@ -88,7 +88,7 @@ class simp::puppetdb (
   Boolean                             $java_prefer_ipv4                  = true,
   Boolean                             $java_use_code_cache_flushing      = true,
   Boolean                             $automatic_dlo_cleanup             = true,
-  Integer                             $dlo_max_age                       = 90,
+  Integer[1]                          $dlo_max_age                       = 90,
   Boolean                             $disable_update_checking           = true,
   Boolean                             $firewall                          = simplib::lookup('simp_options::firewall', { 'default_value' => false })
 ) {
