@@ -56,10 +56,13 @@
 #   cleaned up.  Only used when ``automatic_dlo_cleanup`` is true.
 #
 # @param postgres_version
-#   The PostgreSQL major version for the local PuppetDB database.  Set to
-#   the version `puppetlabs/puppetdb` installed before ``simp::puppetdb``
-#   moved to `puppet/openvoxdb`, so an existing server keeps its database.
-#   Only used when the database is managed on this host.
+#   The PostgreSQL major version for the local PuppetDB database.  Only used
+#   when the database is managed on this host.
+#
+#   When unset, a new server gets version 17.  If this host already has a
+#   PostgreSQL cluster of a different major version and no cluster of version
+#   17, the catalog fails: installing 17 would create an empty database next
+#   to the existing one.  Set this to the existing version to keep it.
 #
 # @param disable_update_checking
 # @param firewall
@@ -95,7 +98,7 @@ class simp::puppetdb (
   Boolean                             $java_use_code_cache_flushing      = true,
   Boolean                             $automatic_dlo_cleanup             = true,
   Integer[1]                          $dlo_max_age                       = 90,
-  String[1]                           $postgres_version                  = '17',
+  Optional[String[1]]                 $postgres_version                  = undef,
   Boolean                             $disable_update_checking           = true,
   Boolean                             $firewall                          = simplib::lookup('simp_options::firewall', { 'default_value' => false })
 ) {
@@ -117,6 +120,21 @@ class simp::puppetdb (
   }
 
   $_simp_manage_firewall = ($manage_firewall and $firewall)
+
+  # A new server gets the newest supported PostgreSQL.  Never pick a different
+  # major version for a host that already has a cluster: that installs a new
+  # server and an empty database.
+  $_default_postgres_version = '17'
+
+  if $postgres_version =~ Undef and lookup('openvoxdb::manage_dbserver', Boolean, 'first', true) {
+    $_existing_postgres_versions = pick($facts['simp_postgresql_data_versions'], [])
+
+    if !empty($_existing_postgres_versions) and !($_default_postgres_version in $_existing_postgres_versions) {
+      fail("simp::puppetdb: PostgreSQL ${join($_existing_postgres_versions, ', ')} is already initialized on this host, and the default is ${_default_postgres_version}, which would create an empty database. Set simp::puppetdb::postgres_version to the version to keep.")
+    }
+  }
+
+  $_postgres_version = pick($postgres_version, $_default_postgres_version)
 
   # A percentage is converted to megabytes of system memory; anything else is
   # passed to Java verbatim
@@ -180,7 +198,7 @@ class simp::puppetdb (
     'java_args'                         => $_java_args,
     'automatic_dlo_cleanup'             => $automatic_dlo_cleanup,
     'dlo_max_age'                       => $dlo_max_age,
-    'postgres_version'                  => $postgres_version,
+    'postgres_version'                  => $_postgres_version,
     'disable_update_checking'           => $disable_update_checking,
   }
 

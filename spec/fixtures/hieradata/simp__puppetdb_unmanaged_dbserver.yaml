@@ -1,0 +1,3 @@
+---
+openvoxdb::manage_dbserver: false
+openvoxdb::manage_database: false

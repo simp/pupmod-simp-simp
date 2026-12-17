@@ -152,6 +152,38 @@ describe 'simp::puppetdb' do
             it { is_expected.to contain_class('openvoxdb').with_postgres_version('16') }
           end
 
+          context 'with a PostgreSQL 14 cluster already on the host' do
+            let(:facts) { super().merge(simp_postgresql_data_versions: ['14']) }
+
+            context 'and postgres_version unset' do
+              it { is_expected.to compile.and_raise_error(%r{PostgreSQL 14 is already initialized.*Set simp::puppetdb::postgres_version}m) }
+            end
+
+            context 'and postgres_version => 14' do
+              let(:params) { { postgres_version: '14' } }
+
+              it { is_expected.to compile.with_all_deps }
+              it { is_expected.to contain_class('openvoxdb').with_postgres_version('14') }
+            end
+
+            context 'and the database server is not managed here' do
+              let(:hieradata) { 'simp__puppetdb_unmanaged_dbserver' }
+
+              it { is_expected.to compile.with_all_deps }
+            end
+          end
+
+          context 'with PostgreSQL 14 and 17 clusters already on the host' do
+            let(:facts) { super().merge(simp_postgresql_data_versions: ['14', '17']) }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_class('openvoxdb').with_postgres_version('17') }
+          end
+
+          context 'with no cluster on the host' do
+            it { is_expected.to contain_class('openvoxdb').with_postgres_version('17') }
+          end
+
           context 'with dlo_max_age => 30' do
             let(:hieradata) { 'simp__puppetdb' }
             let(:params) { { dlo_max_age: 30 } }

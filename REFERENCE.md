@@ -1913,14 +1913,17 @@ Default value: `90`
 
 ##### <a name="-simp--puppetdb--postgres_version"></a>`postgres_version`
 
-Data type: `String[1]`
+Data type: `Optional[String[1]]`
 
-The PostgreSQL major version for the local PuppetDB database.  Set to
-the version `puppetlabs/puppetdb` installed before ``simp::puppetdb``
-moved to `puppet/openvoxdb`, so an existing server keeps its database.
-Only used when the database is managed on this host.
+The PostgreSQL major version for the local PuppetDB database.  Only used
+when the database is managed on this host.
 
-Default value: `'17'`
+When unset, a new server gets version 17.  If this host already has a
+PostgreSQL cluster of a different major version and no cluster of version
+17, the catalog fails: installing 17 would create an empty database next
+to the existing one.  Set this to the existing version to keep it.
+
+Default value: `undef`
 
 ##### <a name="-simp--puppetdb--disable_update_checking"></a>`disable_update_checking`
 
