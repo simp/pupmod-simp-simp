@@ -6,6 +6,8 @@ defaults:
 hierarchy:
   - name: "OS + Release"
     path: "os/%{facts.os.name}-%{facts.os.release.major}.yaml"
+  - name: "OS family + Release"
+    path: "os/%{facts.os.family}-%{facts.os.release.major}.yaml"
   - name: "OS"
     path: "os/%{facts.os.name}.yaml"
   - name: "Kernel"

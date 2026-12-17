@@ -1,0 +1,3 @@
+---
+# The newest PostgreSQL module stream in the EL8 repositories is 16.
+simp::puppetdb::default_postgres_version: '16'
