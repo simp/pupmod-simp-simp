@@ -134,7 +134,8 @@ describe 'simp::puppetdb' do
               it { is_expected.to contain_cron__user('puppetdb') }
             end
 
-            it { is_expected.to contain_class('openvoxdb::master::config') }
+            it { is_expected.to contain_class('openvoxdb::master::config').with_restart_puppet(false) }
+            it { is_expected.not_to contain_service('puppetserver') }
             it {
               is_expected.to contain_file('/etc/puppetlabs/puppet/puppetdb.conf').with(
                 owner: 'root',
@@ -260,6 +261,7 @@ describe 'simp::puppetdb' do
             it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf') }
             it { is_expected.not_to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
             it { is_expected.not_to contain_class('pupmod::master::base') }
+            it { is_expected.not_to contain_service('puppetserver') }
           end
 
           context 'with pupmod managing the puppetserver service' do
@@ -268,7 +270,8 @@ describe 'simp::puppetdb' do
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to contain_class('pupmod::master::service') }
             it { is_expected.to contain_service('puppetserver').with_ensure('running').with_enable(true) }
-            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Service[puppetserver]') }
+            it { is_expected.to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Class[pupmod::master::base]') }
+            it { is_expected.not_to contain_class('openvoxdb::master::puppetdb_conf').that_notifies('Service[puppetserver]') }
           end
 
           context 'with openvoxdb::master::config::manage_config: false' do

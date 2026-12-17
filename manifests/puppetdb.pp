@@ -186,15 +186,12 @@ class simp::puppetdb (
 
   class { 'openvoxdb': * => $_my_defaults }
 
-  if $manage_puppetserver {
-    # openvoxdb::master::config declares Service[puppetserver] only if nothing
-    # has declared it yet, which depends on parse order. When pupmod manages
-    # the service, pupmod::master::service declares it, so include that class
-    # first. It declares nothing while pupmod leaves the service unmanaged.
-    include 'pupmod::master::service'
+  # puppetserver's service belongs to pupmod, and this class reloads it when
+  # puppetdb.conf changes (below, with manage_puppetserver). So
+  # openvoxdb::master::config must not declare or restart Service[puppetserver].
+  class { 'openvoxdb::master::config':
+    restart_puppet => false,
   }
-
-  include 'openvoxdb::master::config'
 
   if defined(Class['openvoxdb::master::puppetdb_conf']) {
     # When openvoxdb::master::config::manage_config is true (the default),

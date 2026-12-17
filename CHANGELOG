@@ -12,10 +12,9 @@
 - Add `simp::puppetdb::postgres_version`, default `'17'`, the PostgreSQL version
   `puppetlabs/puppetdb` used. `puppet/openvoxdb` defaults to `'14'`, so without
   it a server with a local database would change versions.
-- `simp::puppetdb` no longer needs `openvoxdb::master::config::restart_puppet:
-  false` when pupmod manages the puppetserver service
-  (`pupmod::master::service::service_ensure` or `service_enable` set, as the
-  `simp:defaults` profile does).
+- `simp::puppetdb` declares `openvoxdb::master::config` with `restart_puppet`
+  false, because it reloads puppetserver itself. The Hiera key
+  `puppetdb::master::config::restart_puppet: false` is no longer needed.
 
 * Tue Dec 15 2026 Mike Riddle <mike@sicura.us> - 13.0.2
 - Allow simp/useradd 5.x

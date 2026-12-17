@@ -1,4 +1,4 @@
 ---
-# No openvoxdb::master::config::restart_puppet override: simp::puppetdb must
-# compile with openvoxdb's default, next to pupmod::master::base.
+# No settings: pupmod leaves the puppetserver service unmanaged, so
+# simp::puppetdb must not declare Service[puppetserver].
 {}
