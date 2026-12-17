@@ -1673,7 +1673,6 @@ The following parameters are available in the `simp::puppetdb` class:
 * [`automatic_dlo_cleanup`](#-simp--puppetdb--automatic_dlo_cleanup)
 * [`dlo_max_age`](#-simp--puppetdb--dlo_max_age)
 * [`postgres_version`](#-simp--puppetdb--postgres_version)
-* [`default_postgres_version`](#-simp--puppetdb--default_postgres_version)
 * [`disable_update_checking`](#-simp--puppetdb--disable_update_checking)
 * [`firewall`](#-simp--puppetdb--firewall)
 
@@ -1919,23 +1918,12 @@ Data type: `Optional[String[1]]`
 The PostgreSQL major version for the local PuppetDB database.  Only used
 when the database is managed on this host.
 
-When unset, a new server gets ``default_postgres_version``.  If this host
-already has a PostgreSQL cluster of a different major version and no
-cluster of the default version, the catalog fails: installing the default
-would create an empty database next to the existing one.  Set this to the
-existing version to keep it.
+When unset, a new server gets version 16.  If this host already has a
+PostgreSQL cluster of a different major version and no cluster of version
+16, the catalog fails: installing 16 would create an empty database next
+to the existing one.  Set this to the existing version to keep it.
 
 Default value: `undef`
-
-##### <a name="-simp--puppetdb--default_postgres_version"></a>`default_postgres_version`
-
-Data type: `String[1]`
-
-The PostgreSQL major version a new server gets when ``postgres_version``
-is unset.  It is 17, except on EL8, where the newest PostgreSQL module
-stream is 16.
-
-Default value: `'17'`
 
 ##### <a name="-simp--puppetdb--disable_update_checking"></a>`disable_update_checking`
 

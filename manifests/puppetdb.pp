@@ -59,16 +59,10 @@
 #   The PostgreSQL major version for the local PuppetDB database.  Only used
 #   when the database is managed on this host.
 #
-#   When unset, a new server gets ``default_postgres_version``.  If this host
-#   already has a PostgreSQL cluster of a different major version and no
-#   cluster of the default version, the catalog fails: installing the default
-#   would create an empty database next to the existing one.  Set this to the
-#   existing version to keep it.
-#
-# @param default_postgres_version
-#   The PostgreSQL major version a new server gets when ``postgres_version``
-#   is unset.  It is 17, except on EL8, where the newest PostgreSQL module
-#   stream is 16.
+#   When unset, a new server gets version 16.  If this host already has a
+#   PostgreSQL cluster of a different major version and no cluster of version
+#   16, the catalog fails: installing 16 would create an empty database next
+#   to the existing one.  Set this to the existing version to keep it.
 #
 # @param disable_update_checking
 # @param firewall
@@ -105,7 +99,6 @@ class simp::puppetdb (
   Boolean                             $automatic_dlo_cleanup             = true,
   Integer[1]                          $dlo_max_age                       = 90,
   Optional[String[1]]                 $postgres_version                  = undef,
-  String[1]                           $default_postgres_version          = '17',
   Boolean                             $disable_update_checking           = true,
   Boolean                             $firewall                          = simplib::lookup('simp_options::firewall', { 'default_value' => false })
 ) {
@@ -128,18 +121,20 @@ class simp::puppetdb (
 
   $_simp_manage_firewall = ($manage_firewall and $firewall)
 
-  # A new server gets default_postgres_version.  Never pick a different major
-  # version for a host that already has a cluster: that installs a new server
-  # and an empty database.
+  # A new server gets the newest supported PostgreSQL.  Never pick a different
+  # major version for a host that already has a cluster: that installs a new
+  # server and an empty database.
+  $_default_postgres_version = '16'
+
   if $postgres_version =~ Undef and lookup('openvoxdb::manage_dbserver', Boolean, 'first', true) {
     $_existing_postgres_versions = pick($facts['simp_postgresql_data_versions'], [])
 
-    if !empty($_existing_postgres_versions) and !($default_postgres_version in $_existing_postgres_versions) {
-      fail("simp::puppetdb: PostgreSQL ${join($_existing_postgres_versions, ', ')} is already initialized on this host, and the default is ${default_postgres_version}, which would create an empty database. Set simp::puppetdb::postgres_version to the version to keep.")
+    if !empty($_existing_postgres_versions) and !($_default_postgres_version in $_existing_postgres_versions) {
+      fail("simp::puppetdb: PostgreSQL ${join($_existing_postgres_versions, ', ')} is already initialized on this host, and the default is ${_default_postgres_version}, which would create an empty database. Set simp::puppetdb::postgres_version to the version to keep.")
     }
   }
 
-  $_postgres_version = pick($postgres_version, $default_postgres_version)
+  $_postgres_version = pick($postgres_version, $_default_postgres_version)
 
   # A percentage is converted to megabytes of system memory; anything else is
   # passed to Java verbatim
