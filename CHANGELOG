@@ -8,6 +8,15 @@
   - `simp-vendor-extras` and `simp-postgresql` are no longer managed
   - Repo files already written on clients for the old names are not
     removed; delete them if they are no longer wanted
+* Fri Dec 18 2026 Hazel Caballero <hazel@sicura.us> - 14.0.1
+- Fix `simp::puppetdb` on a puppetserver node, where PuppetDB failed to
+  start: the default `java_tmpdir` sat under `/opt/puppetlabs/puppet/cache`,
+  which the `puppetdb` user can't reach there. The default is now
+  `/opt/puppetlabs/server/data/puppetdb/tmp`. The old
+  `/opt/puppetlabs/puppet/cache/pdb_tmp` directory is left in place.
+- Fix the first `simp::puppetdb` run on a new node, which failed because the
+  `java_tmpdir` directory was created before the `openvoxdb` package had
+  created the `puppetdb` user.
 
 * Wed Dec 16 2026 Hazel Caballero <hazel@sicura.us> - 14.0.0
 - BREAKING CHANGE: `simp::puppetdb` now uses the `puppet/openvoxdb` module

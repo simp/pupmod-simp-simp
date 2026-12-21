@@ -126,6 +126,19 @@ describe 'simp::puppetdb' do
               )
             }
             it { is_expected.to contain_package('openvoxdb').with_ensure('present') }
+            it {
+              is_expected.to contain_file('/opt/puppetlabs/server/data/puppetdb/tmp').with(
+                ensure: 'directory',
+                owner: 'puppetdb',
+                group: 'puppetdb',
+                require: 'Package[openvoxdb]',
+                before: 'Service[puppetdb]',
+              )
+            }
+            it 'points -Djava.io.tmpdir at the PuppetDB data directory' do
+              java_args = catalogue.resource('Class', 'openvoxdb')[:java_args]
+              expect(java_args['-Djava.io.tmpdir=']).to eq('/opt/puppetlabs/server/data/puppetdb/tmp')
+            end
             it { is_expected.to contain_package('openvoxdb-termini') }
             it { is_expected.not_to contain_package('puppetdb') }
             it { is_expected.not_to contain_package('puppetdb-termini') }

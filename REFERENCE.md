@@ -1866,9 +1866,16 @@ Default value: `undef`
 
 Data type: `Stdlib::Absolutepath`
 
+The Java temporary directory for PuppetDB, written as
+``-Djava.io.tmpdir``. The directory is created, owned by ``puppetdb``.
 
+* It must not be on a ``noexec`` mount such as SIMP's ``/tmp``:
+  PuppetDB loads native libraries from it.
+* The ``puppetdb`` user must be able to reach it, so it must not be
+  under a directory that user can't search, such as
+  ``/opt/puppetlabs/puppet/cache`` on a puppetserver node.
 
-Default value: `'/opt/puppetlabs/puppet/cache/pdb_tmp'`
+Default value: `'/opt/puppetlabs/server/data/puppetdb/tmp'`
 
 ##### <a name="-simp--puppetdb--java_heapdump_on_oom"></a>`java_heapdump_on_oom`
 
