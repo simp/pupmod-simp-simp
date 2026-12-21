@@ -1826,9 +1826,13 @@ Default value: `undef`
 
 Data type: `String`
 
+JDBC properties appended to the read database connection string. With a
+local database and no ``openvoxdb::server::read_database_host``,
+``openvoxdb`` points the read database at the main one, which has no SSL,
+so the default is empty. Set to ``'?ssl=true'`` for a remote read database
+that requires SSL.
 
-
-Default value: `'?ssl=true'`
+Default value: `''`
 
 ##### <a name="-simp--puppetdb--manage_firewall"></a>`manage_firewall`
 

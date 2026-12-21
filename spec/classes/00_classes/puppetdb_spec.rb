@@ -116,7 +116,7 @@ describe 'simp::puppetdb' do
                 read_database_username: 'simp_puppetdb',
                 #            :read_database_password => varies from run-to-run
                 read_database_name: 'simp_puppetdb',
-                read_database_jdbc_ssl_properties: '?ssl=true',
+                read_database_jdbc_ssl_properties: '',
                 manage_firewall: false,
                 #            :java_args              => Xmx & Xms vary because of OS memory differences in facts
                 automatic_dlo_cleanup: true,

@@ -113,7 +113,7 @@
     },
     {
       "name": "simp/simp_apache",
-      "version_requirement": ">= 7.0.0 < 10.0.0"
+      "version_requirement": ">= 7.0.0 < 11.0.0"
     },
     {
       "name": "simp/simp_options",

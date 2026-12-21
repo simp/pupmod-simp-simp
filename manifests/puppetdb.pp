@@ -42,6 +42,11 @@
 #   Use $read_database_jdbc_ssl_properties = '?ssl=true' instead.
 #
 # @param read_database_jdbc_ssl_properties
+#   JDBC properties appended to the read database connection string. With a
+#   local database and no ``openvoxdb::server::read_database_host``,
+#   ``openvoxdb`` points the read database at the main one, which has no SSL,
+#   so the default is empty. Set to ``'?ssl=true'`` for a remote read database
+#   that requires SSL.
 # @param manage_firewall
 # @param manage_puppetserver
 # @param java_max_memory
@@ -96,7 +101,7 @@ class simp::puppetdb (
   String                              $read_database_password            = simplib::passgen('simp_read_puppetdb'),
   String                              $read_database_name                = 'simp_puppetdb',
   Optional[Boolean]                   $read_database_ssl                 = undef,
-  String                              $read_database_jdbc_ssl_properties = '?ssl=true',
+  String                              $read_database_jdbc_ssl_properties = '', # lint:ignore:empty_string_assignment
   Boolean                             $manage_firewall                   = true,
   Boolean                             $manage_puppetserver               = true,
   String                              $java_max_memory                   = '40%',
