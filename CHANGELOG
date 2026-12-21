@@ -9,6 +9,15 @@
   - `simp-vendor-extras` and `simp-postgresql` are no longer managed
   - Repo files already written on clients for the old names are not
     removed; delete them if they are no longer wanted
+- BREAKING: `simp::puppetdb::read_database_jdbc_ssl_properties` no longer
+  defaults to `'?ssl=true'`. It defaults to `undef` and is passed to
+  `openvoxdb` only when set. With a local database, `openvoxdb` points the
+  read database at the main one, which has no SSL, so PuppetDB failed to
+  start with "The server does not support SSL". Set it to `'?ssl=true'` if
+  your read database is on another host and requires SSL.
+- BREAKING: Remove `simp::puppetdb::read_database_ssl`, deprecated since
+  4.7.0. Use `simp::puppetdb::read_database_jdbc_ssl_properties` instead.
+- Allow `simp/simp_apache` 10.x
 * Fri Dec 18 2026 Hazel Caballero <hazel@sicura.us> - 14.0.1
 - Fix `simp::puppetdb` on a puppetserver node, where PuppetDB failed to
   start: the default `java_tmpdir` sat under `/opt/puppetlabs/puppet/cache`,

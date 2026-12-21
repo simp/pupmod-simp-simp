@@ -1660,7 +1660,6 @@ The following parameters are available in the `simp::puppetdb` class:
 * [`read_database_username`](#-simp--puppetdb--read_database_username)
 * [`read_database_password`](#-simp--puppetdb--read_database_password)
 * [`read_database_name`](#-simp--puppetdb--read_database_name)
-* [`read_database_ssl`](#-simp--puppetdb--read_database_ssl)
 * [`read_database_jdbc_ssl_properties`](#-simp--puppetdb--read_database_jdbc_ssl_properties)
 * [`manage_firewall`](#-simp--puppetdb--manage_firewall)
 * [`manage_puppetserver`](#-simp--puppetdb--manage_puppetserver)
@@ -1811,24 +1810,15 @@ Data type: `String`
 
 Default value: `'simp_puppetdb'`
 
-##### <a name="-simp--puppetdb--read_database_ssl"></a>`read_database_ssl`
-
-Data type: `Optional[Boolean]`
-
-This parameter has been deprecated, because its corresponding
-``openvoxdb::server`` parameter has been replaced with
-``openvoxdb::server::read_database_jdbc_ssl_properties``.
-Use $read_database_jdbc_ssl_properties = '?ssl=true' instead.
-
-Default value: `undef`
-
 ##### <a name="-simp--puppetdb--read_database_jdbc_ssl_properties"></a>`read_database_jdbc_ssl_properties`
 
-Data type: `String`
+Data type: `Optional[String]`
 
+JDBC properties appended to the read database connection string, such as
+``'?ssl=true'`` for a read database that requires SSL. Passed to
+``openvoxdb`` only when set; otherwise ``openvoxdb``'s own setting applies.
 
-
-Default value: `'?ssl=true'`
+Default value: `undef`
 
 ##### <a name="-simp--puppetdb--manage_firewall"></a>`manage_firewall`
 

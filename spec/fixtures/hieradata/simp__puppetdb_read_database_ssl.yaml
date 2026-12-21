@@ -1,0 +1,3 @@
+---
+# Set in openvoxdb's own Hiera key: simp::puppetdb passes nothing, so it applies.
+openvoxdb::read_database_jdbc_ssl_properties: '?ssl=true'

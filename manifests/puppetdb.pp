@@ -35,13 +35,10 @@
 # @param read_database_username
 # @param read_database_password
 # @param read_database_name
-# @param read_database_ssl
-#   This parameter has been deprecated, because its corresponding
-#   ``openvoxdb::server`` parameter has been replaced with
-#   ``openvoxdb::server::read_database_jdbc_ssl_properties``.
-#   Use $read_database_jdbc_ssl_properties = '?ssl=true' instead.
-#
 # @param read_database_jdbc_ssl_properties
+#   JDBC properties appended to the read database connection string, such as
+#   ``'?ssl=true'`` for a read database that requires SSL. Passed to
+#   ``openvoxdb`` only when set; otherwise ``openvoxdb``'s own setting applies.
 # @param manage_firewall
 # @param manage_puppetserver
 # @param java_max_memory
@@ -95,8 +92,7 @@ class simp::puppetdb (
   String                              $read_database_username            = 'simp_puppetdb',
   String                              $read_database_password            = simplib::passgen('simp_read_puppetdb'),
   String                              $read_database_name                = 'simp_puppetdb',
-  Optional[Boolean]                   $read_database_ssl                 = undef,
-  String                              $read_database_jdbc_ssl_properties = '?ssl=true',
+  Optional[String]                    $read_database_jdbc_ssl_properties = undef,
   Boolean                             $manage_firewall                   = true,
   Boolean                             $manage_puppetserver               = true,
   String                              $java_max_memory                   = '40%',
@@ -112,21 +108,6 @@ class simp::puppetdb (
   Boolean                             $firewall                          = simplib::lookup('simp_options::firewall', { 'default_value' => false })
 ) {
   simplib::module_metadata::assert($module_name, { 'blacklist' => ['Windows'] })
-
-  if $read_database_ssl !~ Undef {
-    if $read_database_ssl {
-      warning('$read_database_ssl is deprecated and will be removed in the next major release. Please use $read_database_jdbc_ssl_properties = "?ssl=true" instead.')
-      $_read_database_jdbc_ssl_properties = '?ssl=true'
-    }
-    else {
-      warning('$read_database_ssl is deprecated and will be removed in the next major release. Please use $read_database_jdbc_ssl_properties = "" instead.')
-
-      $_read_database_jdbc_ssl_properties = '' # lint:ignore:empty_string_assignment
-    }
-  }
-  else {
-    $_read_database_jdbc_ssl_properties = $read_database_jdbc_ssl_properties
-  }
 
   $_simp_manage_firewall = ($manage_firewall and $firewall)
 
@@ -202,7 +183,6 @@ class simp::puppetdb (
     'read_database_username'            => $read_database_username,
     'read_database_password'            => $read_database_password,
     'read_database_name'                => $read_database_name,
-    'read_database_jdbc_ssl_properties' => $_read_database_jdbc_ssl_properties,
     'manage_firewall'                   => ($manage_firewall and !($_simp_manage_firewall)),
     'java_args'                         => $_java_args,
     'automatic_dlo_cleanup'             => $automatic_dlo_cleanup,
@@ -211,7 +191,12 @@ class simp::puppetdb (
     'disable_update_checking'           => $disable_update_checking,
   }
 
-  class { 'openvoxdb': * => $_my_defaults }
+  $_read_database_ssl = $read_database_jdbc_ssl_properties ? {
+    undef   => {},
+    default => { 'read_database_jdbc_ssl_properties' => $read_database_jdbc_ssl_properties },
+  }
+
+  class { 'openvoxdb': * => $_my_defaults + $_read_database_ssl }
 
   # puppetserver's service belongs to pupmod, and this class reloads it when
   # puppetdb.conf changes (below, with manage_puppetserver). So
