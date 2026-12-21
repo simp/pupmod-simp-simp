@@ -66,11 +66,19 @@ describe 'simp::yum::repo::local_simp' do
             base = "https://puppet.example.simp/yum/#{os_baseurl}"
 
             is_expected.to contain_yumrepo('simp-openvox').with_baseurl("#{base}/openvox")
-            is_expected.to contain_yumrepo('simp-vendor-crb').with_baseurl("#{base}/CRB")
             is_expected.to contain_yumrepo('simp-epel').with_baseurl("#{base}/epel")
             ['simp-puppet', 'simp-vendor-extras', 'simp-vendor-powertools', 'simp-postgresql'].each do |repo|
               is_expected.not_to contain_yumrepo(repo)
             end
+          end
+
+          if os_facts[:os][:release][:major] == '8'
+            it {
+              is_expected.to contain_yumrepo('simp-vendor-crb')
+                .with_baseurl("https://puppet.example.simp/yum/#{os_baseurl}/CRB")
+            }
+          else
+            it { is_expected.not_to contain_yumrepo('simp-vendor-crb') }
           end
 
           context 'with crb_dir = PowerTools' do

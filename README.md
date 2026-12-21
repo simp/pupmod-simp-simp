@@ -52,8 +52,11 @@ server provides under `SIMP/<os>/<major>/<arch>/` on hosts that use dnf:
 
 * `simp-openvox` (directory `openvox`) replaces `simp-puppet` (`puppet`)
 * `simp-vendor-crb` (directory `CRB`) replaces `simp-vendor-powertools`
-  (`PowerTools`). For an EL8 server whose repositories were laid out by
-  SIMP 6, set `simp::yum::repo::local_simp::crb_dir: PowerTools`
+  (`PowerTools`), and is managed on EL8 only, because only the EL8 SIMP ISO
+  ships CodeReady Builder packages. For an EL8 server whose repositories were
+  laid out by SIMP 6, set `simp::yum::repo::local_simp::crb_dir: PowerTools`.
+  To manage it on a later release whose server provides one, set `crb_dir`
+  to its directory
 * `simp-vendor-extras` and `simp-postgresql` are no longer managed
 
 Repository files already written on clients for the old names are left in

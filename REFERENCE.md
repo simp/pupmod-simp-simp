@@ -4208,14 +4208,18 @@ simp::yum::repo::gpgkey_string(
 
 ##### <a name="-simp--yum--repo--local_simp--crb_dir"></a>`crb_dir`
 
-Data type: `String[1]`
+Data type: `Optional[String[1]]`
 
-The directory under `baseurl` that holds the CodeReady Builder packages
-(the `simp-vendor-crb` repository) on hosts that use dnf. SIMP 7 servers
-name it `CRB` on every release; set `PowerTools` for an EL8 server whose
-repositories were laid out by SIMP 6.
+The directory under `baseurl` that holds the CodeReady Builder packages,
+managed as the `simp-vendor-crb` repository on hosts that use dnf. When
+`undef`, that repository is not managed.
 
-Default value: `'CRB'`
+Of the SIMP 7 ISOs, only the EL8 ISO ships CodeReady Builder packages, so
+this defaults to `CRB` on EL8 and to `undef` on later releases. Set
+`PowerTools` for an EL8 server whose repositories were laid out by SIMP 6,
+or set a directory on a later release whose server provides one.
+
+Default value: `undef`
 
 ### <a name="simp--yum--schedule"></a>`simp::yum::schedule`
 

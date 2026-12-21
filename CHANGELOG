@@ -3,8 +3,9 @@
   SIMP 7 ISO and kickstarts lay out (`SIMP`, `openvox`, `CRB`, `epel`)
   - `simp-puppet` is replaced by `simp-openvox` (directory `openvox`)
   - `simp-vendor-powertools` is replaced by `simp-vendor-crb` (directory
-    `CRB`); set the new `crb_dir` parameter to `PowerTools` for an EL8
-    server laid out by SIMP 6
+    `CRB`), managed on EL8 only; set the new `crb_dir` parameter to
+    `PowerTools` for an EL8 server laid out by SIMP 6, or to a directory to
+    manage it on a later release
   - `simp-vendor-extras` and `simp-postgresql` are no longer managed
   - Repo files already written on clients for the old names are not
     removed; delete them if they are no longer wanted
