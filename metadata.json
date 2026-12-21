@@ -41,7 +41,7 @@
     },
     {
       "name": "saz/timezone",
-      "version_requirement": ">= 5.1.1 < 8.0.0"
+      "version_requirement": ">= 5.1.1 < 9.0.0"
     },
     {
       "name": "simp/aide",
