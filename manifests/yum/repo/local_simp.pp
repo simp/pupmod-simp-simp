@@ -76,6 +76,16 @@
 # @param gpgkey
 #   The URL for the GPG key with which packages from this repository are signed.
 #   Set this parameter directly to completely skip default URL/path logic.
+#
+# @param crb_dir
+#   The directory under `baseurl` that holds the CodeReady Builder packages,
+#   managed as the `simp-vendor-crb` repository on hosts that use dnf. When
+#   `undef`, that repository is not managed.
+#
+#   Of the SIMP 7 ISOs, only the EL8 ISO ships CodeReady Builder packages, so
+#   this defaults to `CRB` on EL8 and to `undef` on later releases. Set
+#   `PowerTools` for an EL8 server whose repositories were laid out by SIMP 6,
+#   or set a directory on a later release whose server provides one.
 class simp::yum::repo::local_simp (
   Array[Simp::HostOrURL] $servers,
   Boolean                $enable_repo           = true,
@@ -88,7 +98,8 @@ class simp::yum::repo::local_simp (
     simp::yum::repo::gpgkeys::simp(),
     $relative_gpgkey_path,
     $extra_gpgkey_urls
-  )
+  ),
+  Optional[String[1]]    $crb_dir               = undef,
 ) {
   simplib::module_metadata::assert($module_name, { 'blacklist' => ['Windows'] })
 
@@ -115,33 +126,23 @@ class simp::yum::repo::local_simp (
       *       => $_common_attrs,
     }
 
-    yumrepo { 'simp-puppet':
-      baseurl => "${baseurl}/puppet",
-      descr   => "${_descr_base} Puppet packages",
+    yumrepo { 'simp-openvox':
+      baseurl => "${baseurl}/openvox",
+      descr   => "${_descr_base} OpenVox packages",
       *       => $_common_attrs,
     }
 
-    yumrepo { 'simp-vendor-extras':
-      baseurl => "${baseurl}/extras",
-      descr   => "${_descr_base} Vendor extras required for correct application",
-      *       => $_common_attrs,
-    }
-
-    yumrepo { 'simp-vendor-powertools':
-      baseurl => "${baseurl}/PowerTools",
-      descr   => "${_descr_base} Vendor power tools required for correct application",
-      *       => $_common_attrs,
+    if $crb_dir {
+      yumrepo { 'simp-vendor-crb':
+        baseurl => "${baseurl}/${crb_dir}",
+        descr   => "${_descr_base} Vendor CodeReady Builder packages required for correct application",
+        *       => $_common_attrs,
+      }
     }
 
     yumrepo { 'simp-epel':
       baseurl => "${baseurl}/epel",
       descr   => "${_descr_base} required packages from EPEL",
-      *       => $_common_attrs,
-    }
-
-    yumrepo { 'simp-postgresql':
-      baseurl => "${baseurl}/postgresql",
-      descr   => "${_descr_base} postgresql packages",
       *       => $_common_attrs,
     }
   }

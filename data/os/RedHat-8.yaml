@@ -1,0 +1,3 @@
+---
+# Only the EL8 SIMP ISO ships CodeReady Builder packages.
+simp::yum::repo::local_simp::crb_dir: 'CRB'
