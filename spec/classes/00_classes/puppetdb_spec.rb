@@ -237,20 +237,20 @@ describe 'simp::puppetdb' do
             end
           end
 
-          context 'with read_database_ssl = true' do
+          context 'with read_database_jdbc_ssl_properties set' do
             let(:hieradata) { 'simp__puppetdb' }
-            let(:params) { { read_database_ssl: true } }
+            let(:params) { { read_database_jdbc_ssl_properties: '?ssl=true' } }
 
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to contain_class('openvoxdb').with_read_database_jdbc_ssl_properties('?ssl=true') }
+            it { is_expected.to contain_class('openvoxdb::server').with_read_database_jdbc_ssl_properties('?ssl=true') }
           end
 
-          context 'with read_database_ssl = false' do
-            let(:hieradata) { 'simp__puppetdb' }
-            let(:params) { { read_database_ssl: false } }
+          context 'with openvoxdb::read_database_jdbc_ssl_properties in Hiera' do
+            let(:hieradata) { 'simp__puppetdb_read_database_ssl' }
 
             it { is_expected.to compile.with_all_deps }
-            it { is_expected.to contain_class('openvoxdb').with_read_database_jdbc_ssl_properties('') }
+            it { is_expected.to contain_class('openvoxdb').with_read_database_jdbc_ssl_properties('?ssl=true') }
           end
 
           context 'with use_puppet_ssl_certs => false' do

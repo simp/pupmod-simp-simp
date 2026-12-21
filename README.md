@@ -62,9 +62,12 @@ server provides under `SIMP/<os>/<major>/<arch>/` on hosts that use dnf:
 Repository files already written on clients for the old names are left in
 place. Delete them from `/etc/yum.repos.d/` if they are no longer wanted.
 
-`simp::puppetdb::read_database_jdbc_ssl_properties` now defaults to `''`
-instead of `'?ssl=true'`, so PuppetDB starts with a local database. If your
-read database is on another host and requires SSL, set it to `'?ssl=true'`.
+`simp::puppetdb::read_database_jdbc_ssl_properties` no longer defaults to
+`'?ssl=true'`, so PuppetDB starts with a local database. If your read
+database is on another host and requires SSL, set it to `'?ssl=true'`.
+
+`simp::puppetdb::read_database_ssl` is removed. Use
+`simp::puppetdb::read_database_jdbc_ssl_properties` instead.
 
 ## Breaking changes in 14.0.0
 
