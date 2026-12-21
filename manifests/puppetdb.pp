@@ -47,6 +47,15 @@
 # @param java_max_memory
 # @param java_start_memory
 # @param java_tmpdir
+#   The Java temporary directory for PuppetDB, written as
+#   ``-Djava.io.tmpdir``. The directory is created, owned by ``puppetdb``.
+#
+#   * It must not be on a ``noexec`` mount such as SIMP's ``/tmp``:
+#     PuppetDB loads native libraries from it.
+#   * The ``puppetdb`` user must be able to reach it, so it must not be
+#     under a directory that user can't search, such as
+#     ``/opt/puppetlabs/puppet/cache`` on a puppetserver node.
+#
 # @param java_heapdump_on_oom
 # @param java_prefer_ipv4
 # @param java_use_code_cache_flushing
@@ -92,7 +101,7 @@ class simp::puppetdb (
   Boolean                             $manage_puppetserver               = true,
   String                              $java_max_memory                   = '40%',
   Optional[String]                    $java_start_memory                 = undef,
-  Stdlib::Absolutepath                $java_tmpdir                       = '/opt/puppetlabs/puppet/cache/pdb_tmp',
+  Stdlib::Absolutepath                $java_tmpdir                       = '/opt/puppetlabs/server/data/puppetdb/tmp',
   Boolean                             $java_heapdump_on_oom              = false,
   Boolean                             $java_prefer_ipv4                  = true,
   Boolean                             $java_use_code_cache_flushing      = true,
@@ -232,11 +241,13 @@ class simp::puppetdb (
   }
 
   file { $java_tmpdir:
-    ensure => 'directory',
-    owner  => 'puppetdb',
-    group  => 'puppetdb',
-    mode   => '0640',
-    before => Service[$openvoxdb::puppetdb_service],
+    ensure  => 'directory',
+    owner   => 'puppetdb',
+    group   => 'puppetdb',
+    mode    => '0640',
+    # The package creates the puppetdb user and the parent directory
+    require => Package[$openvoxdb::puppetdb_package],
+    before  => Service[$openvoxdb::puppetdb_service],
   }
 
   # The classes whose files puppetserver reads, so a change to one reloads it
