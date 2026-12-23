@@ -1,3 +1,6 @@
+* Wed Dec 23 2026 Steven Pritchard <steve@sicura.us> - 15.0.1
+- Allow saz/timezone 8.x
+
 * Mon Dec 21 2026 Hazel Caballero <hazel@sicura.us> - 15.0.0
 - BREAKING: `simp::yum::repo::local_simp` now manages the repositories the
   SIMP 7 ISO and kickstarts lay out (`SIMP`, `openvox`, `CRB`, `epel`)
